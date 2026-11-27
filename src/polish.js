@@ -1,5 +1,5 @@
-// Visual polish only: step transitions, balance count-up, success checkmark and a
-// "reduce visual effects" switch. Everything here only observes the DOM and decorates
+// Visual polish only: step transitions, balance count-up, confirmation stamp, balance
+// redaction and a "reduce visual effects" switch. Everything here only observes the DOM and decorates
 // it, so the wallet logic behaves exactly the same if this module fails or is absent.
 const root = document.documentElement;
 const media = query => globalThis.matchMedia?.(query) ?? {matches: false, addEventListener() {}};
@@ -9,7 +9,7 @@ const effectsReduced = () => root.dataset.effects === 'reduced';
 const calmMotion = () => reducedMotion.matches || effectsReduced();
 const canAnimate = el => typeof el?.animate === 'function';
 
-// ── Reduce visual effects (covers browsers without prefers-reduced-transparency, e.g. Safari) ──
+// ── Reduce visual effects: turns off the backdrop and motion (covers browsers without prefers-reduced-transparency, e.g. Safari) ──
 function installEffectsToggle() {
   let reduced = false;
   try { reduced = localStorage.getItem(effectsKey) === 'reduced'; } catch {}
@@ -101,30 +101,55 @@ function installCountUp(id, {announceChange = false} = {}) {
   }).observe(el, {childList: true, characterData: true, subtree: true});
 }
 
-// ── Success checkmark beside confirmed wallet results ──
-const successText = /confirmed by mint|Cashu received and saved/;
-function installSuccessCheck(id) {
+// ── Confirmation stamp beside confirmed wallet results ──
+const stamps = [[/confirmed by mint/, 'Confirmed'], [/Cashu received and saved/, 'Received']];
+function installStamp(id) {
   const el = document.getElementById(id);
   if (!el || typeof MutationObserver !== 'function') return;
   new MutationObserver(() => {
-    if (el.querySelector('.success-check') || !successText.test(el.textContent)) return;
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('class', 'success-check');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('aria-hidden', 'true');
-    const circle = document.createElementNS(ns, 'circle');
-    circle.setAttribute('cx', '12'); circle.setAttribute('cy', '12'); circle.setAttribute('r', '10'); circle.setAttribute('pathLength', '1');
-    const tick = document.createElementNS(ns, 'path');
-    tick.setAttribute('d', 'M7.5 12.5l3 3 6-6.5'); tick.setAttribute('pathLength', '1');
-    svg.append(circle, tick);
-    el.prepend(svg);
+    if (el.querySelector('.stamp')) return;
+    const match = stamps.find(([pattern]) => pattern.test(el.textContent));
+    if (!match) return;
+    const stamp = document.createElement('span');
+    stamp.className = 'stamp';
+    stamp.setAttribute('aria-hidden', 'true'); // the status text already says it
+    stamp.textContent = match[1];
+    el.prepend(stamp);
   }).observe(el, {childList: true, characterData: true, subtree: true});
+}
+
+// ── Balance redaction: hidden behind a bar until tapped; the choice is remembered ──
+// Visual only (shoulder-surfing). The number stays in the DOM, so screen readers still read it.
+const balanceKey = 'nutnoal-balance';
+function installBalanceRedaction() {
+  const amount = document.getElementById('wpAmount');
+  if (!amount) return;
+  let hidden = true;
+  try { hidden = localStorage.getItem(balanceKey) !== 'shown'; } catch {}
+  const control = document.createElement('button');
+  control.type = 'button';
+  control.className = 'balance-hint';
+  (amount.parentElement?.querySelector('.unit') ?? amount).after(control);
+  amount.classList.add('balance-redactable');
+  document.getElementById('chipSats')?.classList.add('balance-redactable');
+  const apply = () => {
+    if (hidden) root.dataset.balance = 'hidden'; else delete root.dataset.balance;
+    control.textContent = hidden ? 'Show balance' : 'Hide balance';
+  };
+  const toggle = () => {
+    hidden = !hidden;
+    try { localStorage.setItem(balanceKey, hidden ? 'hidden' : 'shown'); } catch {}
+    apply();
+  };
+  control.addEventListener('click', toggle);
+  amount.addEventListener('click', toggle); // pointer shortcut; the button is the accessible control
+  apply();
 }
 
 installEffectsToggle();
 installStepTransitions();
 installCountUp('wpAmount', {announceChange: true});
 installCountUp('chipSats');
-installSuccessCheck('wpStatus');
-installSuccessCheck('wpReceiveInfo');
+installStamp('wpStatus');
+installStamp('wpReceiveInfo');
+installBalanceRedaction();

@@ -551,84 +551,163 @@ input,select{min-height:44px}
 #wpEcashToken{font-size:13px}
 @media(max-width:560px){#wpReceiveToken,#wpEcashToken,#receiveToken{min-height:150px}}
 
-/* ==== Typography & privacy backdrop (final layer) ==== */
-:root{--ring:#4f46e517;--mesh:#09090b17;--glow-2:#14b8a614}
-[data-theme="dark"]{--ring:#a5b4fc17;--mesh:#ffffff12;--glow-2:#2dd4bf14}
+/* ==== Redacted: the NutNOAL look (final layer) ====
+   Paper, ink and one stamp-red accent. A serif for headings, a monospace for anything
+   that is a number or a label, the system sans for reading. The signature is the
+   redaction bar: the headline's "name" is blacked out and the balance is hidden until
+   tapped. Fonts are self-hosted (SIL OFL, see public/fonts/OFL.txt); no remote assets. */
+@font-face{font-family:"Instrument Serif";src:url(/fonts/instrument-serif-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(/fonts/instrument-serif-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(/fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-weight:500 700;font-style:normal;font-display:swap}
 
-/* One clear heading scale: page title → card title → section → field label. */
-h1,.intro h1{font-weight:700;letter-spacing:-.035em;line-height:1.05;text-wrap:balance;color:var(--ui-text);background:none;-webkit-background-clip:border-box;background-clip:border-box}
-.glass h2{font-size:clamp(24px,2.6vw,30px);font-weight:700;letter-spacing:-.025em;line-height:1.15;text-wrap:balance;color:var(--ui-text);margin:0 0 10px}
-.glass h3{font-size:17px;font-weight:650;letter-spacing:-.012em;line-height:1.3;color:var(--ui-text)}
-.wp-slide h3{font-size:20px;font-weight:700;letter-spacing:-.02em}
-label{font-size:14px;font-weight:550;letter-spacing:-.003em;color:var(--ui-text)}
-label:has(>input[type="checkbox"]){font-weight:500}
-/* Controls inside a label keep normal text weight. */
-input,select,textarea{font-weight:400}
-.note{font-size:13.5px;line-height:1.6;color:var(--ui-muted)}
-summary{font-weight:600;color:var(--ui-text)}
-.back-link{font-size:13px;font-weight:500;color:var(--ui-muted);text-decoration:none}
-.back-link:hover{color:var(--ui-accent)}
+:root{
+ --display:"Instrument Serif","Iowan Old Style","Palatino Linotype",Georgia,serif;
+ --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+ --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ --radius:3px;--stamp:#b8321a;--redact:#17150f;--rule:#17150f;
+ --ui-bg:#f3efe6;--ui-surface:#fbf9f4;--ui-subtle:#ebe6da;--ui-border:#d9d2c3;--ui-border-strong:#a39a88;
+ --ui-text:#17150f;--ui-muted:#5c5548;--ui-accent:#b8321a;--ui-accent-hover:#962812;--ui-ring:#b8321a;
+ --ui-navy:var(--ui-bg);--ui-header-text:var(--ui-text);--ui-header-muted:var(--ui-muted);
+ --btn-bg:#b8321a;--btn-text:#fffdf8;--btn-hover:#962812;
+ --btn2-bg:var(--ui-surface);--btn2-hover:var(--ui-subtle);--btn2-edge:#17150f;--btn2-text:#17150f;
+ --btn-off-bg:var(--ui-subtle);--btn-off-text:#6b6456;--btn-off-edge:#a39a88;
+ --glow:transparent;--grid-line:transparent;
+ font-family:var(--sans);color:var(--ui-text);background:var(--ui-bg)}
+html[data-theme="dark"]{
+ --stamp:#f0714f;--redact:#ede7da;--rule:#ede7da;
+ --ui-bg:#14130f;--ui-surface:#1c1a15;--ui-subtle:#25221c;--ui-border:#38342b;--ui-border-strong:#6b6456;
+ --ui-text:#ede7da;--ui-muted:#ada594;--ui-accent:#f0714f;--ui-accent-hover:#ff8d70;--ui-ring:#f0714f;
+ --btn-bg:#f0714f;--btn-text:#14130f;--btn-hover:#ff8d70;
+ --btn2-bg:var(--ui-surface);--btn2-hover:var(--ui-subtle);--btn2-edge:#ede7da;--btn2-text:#ede7da;
+ --btn-off-bg:var(--ui-subtle);--btn-off-text:#8f8878;--btn-off-edge:#4d483d}
 
-/* Privacy backdrop: concentric "onion" rings (layered protection) fading from the
-   top-right, a soft glow, and a faint dot mesh bottom-left. Pure CSS, no assets. */
-body{isolation:isolate;background:radial-gradient(760px circle at 0% 100%,var(--glow-2),transparent 70%) fixed,var(--ui-bg)}
+/* Paper backdrop: concentric "onion" rings (layered protection) with a faint red glow
+   top-right, a dot grid and warm glow bottom-left, fine grain over everything, and a red
+   margin line beside the content on wide screens. Pure CSS, no assets. */
+:root{--ring:#17150f17;--ring-glow:#b8321a14;--mesh:#17150f1f;--glow-2:#b98a2b1c;--margin-line:transparent;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+html[data-theme="dark"]{--ring:#ede7da14;--ring-glow:#f0714f14;--mesh:#ede7da17;--glow-2:#d9a54a12;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .05 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media(min-width:1101px){:root{--margin-line:color-mix(in srgb,var(--stamp) 40%,transparent)}}
+html{background:var(--ui-bg)}
+body{color:var(--ui-text);font-family:var(--sans);isolation:isolate;-webkit-font-smoothing:antialiased;
+ background:var(--grain) 0 0/160px 160px,
+  linear-gradient(var(--margin-line),var(--margin-line)) max(12px,calc((100% - var(--col))/2 - 28px)) 0/1px 100% no-repeat fixed,
+  radial-gradient(760px circle at 0% 100%,var(--glow-2),transparent 70%) fixed,var(--ui-bg)}
+.orb{display:none!important}
 body::before,body::after{content:"";display:block;position:fixed;inset:0;width:auto;height:auto;z-index:-1;pointer-events:none;opacity:1;border:0;border-radius:0;box-shadow:none}
-body::before{background:repeating-radial-gradient(circle at 92% 4%,transparent 0 54px,var(--ring) 54px 55.5px),radial-gradient(820px circle at 92% 4%,var(--glow),transparent 65%);-webkit-mask-image:radial-gradient(1150px circle at 92% 4%,#000 15%,transparent 72%);mask-image:radial-gradient(1150px circle at 92% 4%,#000 15%,transparent 72%)}
+body::before{background:repeating-radial-gradient(circle at 92% 4%,transparent 0 54px,var(--ring) 54px 55.5px),radial-gradient(820px circle at 92% 4%,var(--ring-glow),transparent 65%);-webkit-mask-image:radial-gradient(1150px circle at 92% 4%,#000 15%,transparent 72%);mask-image:radial-gradient(1150px circle at 92% 4%,#000 15%,transparent 72%)}
 body::after{background:radial-gradient(circle,var(--mesh) 1.1px,transparent 1.6px) 0 0/20px 20px;-webkit-mask-image:radial-gradient(820px circle at 0% 100%,#000 10%,transparent 70%);mask-image:radial-gradient(820px circle at 0% 100%,#000 10%,transparent 70%)}
-@media(prefers-reduced-transparency:reduce),(forced-colors:active),print{body::before,body::after{display:none}}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active),print{body::before,body::after{display:none}body{background:var(--ui-bg)}}
+html[data-effects="reduced"] body::before,html[data-effects="reduced"] body::after{display:none}
+html[data-effects="reduced"] body{background:var(--ui-bg)}
+::selection{background:var(--redact);color:var(--ui-bg)}
+/* No frosted glass anywhere: earlier layers blur buttons, panels and the wallet. */
+.glass,.summary,#walletPanel,#status,dialog,button,.button,.steps a,.btn-assistant,.funding-choice,.task-card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 
-/* ==== Polish layer: aurora drift, grain, glass rim, press feedback ====
-   Pure CSS, no external assets. Motion uses transform only (compositor-cheap) and is
-   switched off by the global prefers-reduced-motion rule above; decorations are
-   removed for reduced transparency, forced colors and print. */
-:root{--orb-1:#6366f130;--orb-2:#14b8a628;--rim:#ffffffe6;--rim-2:#6366f12e;--card-shadow:#4f46e50f;
- --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-html[data-theme="dark"]{--orb-1:#6366f138;--orb-2:#2dd4bf1f;--rim:#ffffff26;--rim-2:#a5b4fc24;--card-shadow:#00000040;
- --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .05 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* Header: solid paper with an ink rule underneath. */
+header{background:var(--ui-bg)!important;border-bottom:1px solid var(--rule);box-shadow:none;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.brand{align-items:baseline;gap:12px;font-family:var(--display);font-size:28px;font-weight:400;letter-spacing:0;color:var(--ui-text)}
+.brand span{font-family:var(--mono);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--ui-muted)}
+header .btn-assistant,header .btn-assistant:hover,header #walletChip,header #walletChip:hover,[data-theme="dark"] header #walletChip:hover,#themePreference,#themePreference:hover,header #lock,header #lock:hover{border-radius:var(--radius);background:transparent;border:1px solid var(--ui-border-strong)!important;font-family:var(--mono);font-size:12px;letter-spacing:.02em}
+header .btn-assistant:hover,header #walletChip:hover,#themePreference:hover,header #lock:hover{border-color:var(--ui-text)!important;background:var(--ui-surface)}
+.assistant-icon{display:none}
+#walletChip .chip-label{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+#walletChip .chip-sats{font-family:var(--mono);font-weight:500}
 
-/* Static grain over the backdrop: hides gradient banding, costs nothing after first paint. */
-body{background:var(--grain) 0 0/160px 160px,radial-gradient(760px circle at 0% 100%,var(--glow-2),transparent 70%) fixed,var(--ui-bg)}
+/* Headline: serif, large, with "name" blacked out. */
+main{padding-top:56px}
+.intro{padding:0 0 36px;max-width:none}
+h1,.intro h1{font-family:var(--display);font-weight:400;font-size:clamp(44px,7vw,84px);line-height:.98;letter-spacing:-.015em;margin:0;color:var(--ui-text);background:none;-webkit-background-clip:border-box;background-clip:border-box;text-wrap:balance}
+.intro h1 em{font-family:inherit;font-style:italic;color:inherit}
+.redact{position:relative;display:inline-block;white-space:nowrap}
+.redact::after{content:"";position:absolute;left:-.06em;right:-.06em;top:.2em;bottom:.1em;background:var(--redact);transform-origin:left center;animation:redact-in .7s .35s cubic-bezier(.65,0,.35,1) both}
+@keyframes redact-in{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.intro p{font-family:var(--mono);font-size:13px;letter-spacing:.02em;color:var(--ui-muted);margin:18px 0 0}
 
-/* Two soft aurora orbs drifting slowly (48s / 62s). Radial gradients instead of filter:blur. */
-.orb{display:block;position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:none;opacity:1;will-change:transform}
-.orb.one{width:46vmax;height:46vmax;top:-16vmax;left:-14vmax;right:auto;bottom:auto;background:radial-gradient(circle,var(--orb-1),transparent 68%);transform:none;animation:orb-drift-a 48s ease-in-out infinite alternate}
-.orb.two{width:40vmax;height:40vmax;right:-14vmax;bottom:-16vmax;top:auto;left:auto;background:radial-gradient(circle,var(--orb-2),transparent 68%);animation:orb-drift-b 62s ease-in-out infinite alternate}
-@keyframes orb-drift-a{to{transform:translate3d(9vmax,7vmax,0) scale(1.08)}}
-@keyframes orb-drift-b{to{transform:translate3d(-8vmax,-6vmax,0) scale(1.1)}}
+/* Steps: a numbered index, not a pill track. */
+.steps,.steps:hover{gap:0;padding:0;margin:0 0 32px;background:transparent;border:0;border-radius:0;box-shadow:none}
+.steps a,.steps a:hover,[data-theme] main .steps a:not(.button),html[data-theme="dark"] main .steps a:not(.button){justify-content:flex-start;min-height:44px;padding:10px 12px 10px 0;border:0;border-radius:0;border-top:1px solid var(--rule);padding-top:12px;background:transparent!important;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font-family:var(--mono);font-size:12px;font-weight:400;letter-spacing:.02em;color:var(--ui-muted)}
+.steps a:hover,[data-theme] main .steps a:not(.button):hover{color:var(--ui-text)}
+.steps a[aria-current="step"],[data-theme] main .steps a[aria-current="step"],html[data-theme="dark"] main .steps a[aria-current="step"]{border-top:3px solid var(--stamp);padding-top:10px;color:var(--ui-text);font-weight:500;background:transparent!important;box-shadow:none}
 
-/* Cards: near-opaque surface (text contrast unchanged) with a light specular rim and tinted depth. */
-.glass{position:relative;background:color-mix(in srgb,var(--ui-surface) 90%,transparent);box-shadow:0 1px 2px #0000000d,0 12px 32px -12px var(--card-shadow)}
-.glass::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(160deg,var(--rim),transparent 35%,transparent 70%,var(--rim-2));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+/* Panels: sheets of paper. Hairline edge, ink rule on top, small radius, no glow. */
+.glass,.summary{position:relative;background:var(--ui-surface);border:1px solid var(--ui-border);border-top:2px solid var(--rule);border-radius:var(--radius);box-shadow:0 1px 0 var(--ui-border);padding:36px 40px}
+.glass::before,.glass::after{display:none}
+.glass>.eyebrow,.task-card>.eyebrow{display:block;margin:0 0 6px;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.1em;color:var(--stamp)}
+.glass h2{font-family:var(--display);font-weight:400;font-size:clamp(34px,4vw,46px);line-height:1.04;letter-spacing:-.01em;margin:0 0 14px;color:var(--ui-text)}
+.glass h3,.wp-slide h3{font-family:var(--sans);font-size:15px;font-weight:650;letter-spacing:0;color:var(--ui-text)}
+.glass>p:not(.eyebrow){color:var(--ui-muted);line-height:1.6}
+.note{font-size:13.5px;line-height:1.6;color:var(--ui-muted)}
+.back-link,.back-link:hover{font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:var(--ui-muted);text-decoration:none}
+.back-link:hover{color:var(--stamp)}
+.flow-next{border-top:1px dashed var(--ui-border-strong)}
+.task-card,.assistant-section,.recovery-tools,.card-privacy,.funding-choice,.card-provider-grid>.provider-option{border-radius:var(--radius);background:transparent;border-color:var(--ui-border)}
+#status{border:0;border-left:3px solid var(--stamp);border-radius:0;background:var(--ui-surface);font-family:var(--mono);font-size:13px}
+details>summary{font-weight:600;color:var(--ui-text)}
+details>summary::marker{color:var(--stamp)}
 
-/* Press feedback: quick scale-down with a crisp ease-out. */
-button:not(.wp-tab),.button{transition:background .15s,border-color .15s,color .15s,box-shadow .15s,transform .12s cubic-bezier(.23,1,.32,1)}
-button:not(.wp-tab):active:not(:disabled),.button:active{transform:scale(.97)}
-button.primary:hover:not(:disabled),.button.primary:hover{box-shadow:0 1px 2px #0000000d,0 6px 18px -6px var(--ui-ring)}
+/* Labels and fields. */
+label{font-size:14px;font-weight:550;color:var(--ui-text)}
+label:has(>input[type="checkbox"]){font-weight:500;border-radius:var(--radius)}
+input,select,textarea{font-weight:400;border-radius:var(--radius);border:1px solid var(--ui-border-strong);background:var(--ui-bg);color:var(--ui-text)}
+input:hover,select:hover,textarea:hover{border-color:var(--ui-text)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ui-text);box-shadow:0 0 0 1px var(--ui-text),0 0 0 4px color-mix(in srgb,var(--stamp) 22%,transparent)}
+input[type=checkbox]{accent-color:var(--stamp)}
+#wpReceiveToken,#wpEcashToken,#receiveToken{font-family:var(--mono)}
 
-@media(prefers-reduced-transparency:reduce),(forced-colors:active),print{.orb,.glass::after{display:none}body{background:var(--ui-bg)}.glass{background:var(--ui-surface)}}
+/* Buttons: square-ish, mono labels. One red action per screen; the rest are ink outlines. */
+button:not(.wp-tab),.button{border-radius:var(--radius);font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:.01em;box-shadow:none;transition:background .15s,border-color .15s,color .15s,transform .12s cubic-bezier(.23,1,.32,1)}
+button:not(.wp-tab):active:not(:disabled),.button:active{transform:translateY(1px)}
+.flow-next .primary,.wp-slide-btn,.wp-choice-btn{border-radius:var(--radius)}
+button:focus-visible,.button:focus-visible,a:focus-visible,.steps a:focus-visible,header a:focus-visible,header button:focus-visible{outline:2px solid var(--ui-text);outline-offset:3px}
 @media(forced-colors:active){button:not(.wp-tab):active:not(:disabled),.button:active{transform:none}}
-/* Phones/touch: keep the orbs but static, to save battery behind the blurred sticky header. */
-@media(hover:none),(max-width:760px){.orb.one,.orb.two{animation:none;will-change:auto}}
+
+/* Wallet: an ink slip with the balance in mono, redacted until tapped. */
+#walletPanel{border-radius:var(--radius);border:1px solid var(--ui-text);background:var(--ui-surface);box-shadow:0 24px 60px -20px #00000059}
+#walletBackdrop,dialog::backdrop{background:color-mix(in srgb,#17150f 55%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none}
+.wp-header h2,#wpTitle{font-family:var(--display);font-size:28px;font-weight:400;color:var(--ui-text)}
+.wp-balance{background:#17150f;border:0;border-radius:var(--radius);color:#f3efe6}
+html[data-theme="dark"] .wp-balance{background:#0b0a08;outline:1px solid var(--ui-border)}
+.wp-balance .amount{font-family:var(--mono);font-weight:400;letter-spacing:-.03em;color:#f3efe6;font-variant-numeric:tabular-nums}
+.wp-balance .unit,.wp-balance .mint-url{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#a8a091}
+.wp-tab,.wp-tabs button{font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.wp-tab.active,.wp-tabs button.active{border-bottom-color:var(--stamp)}
+.wp-dot{background:var(--ui-border-strong)}.wp-dot.active{background:var(--stamp)}
+#wpSlideDots{display:flex;gap:8px;align-items:center}
+.wp-slide h3{font-family:var(--display);font-size:30px;font-weight:400;letter-spacing:0}
+.wp-slide p,[data-theme="dark"] .wp-slide p{color:var(--ui-muted)}
+.wp-slide-icon{border-radius:2px;background:transparent;border:1px solid var(--ui-text);box-shadow:none;color:var(--stamp)}
+.wp-balance .amount.balance-redactable{display:inline-block;min-width:3ch}
+dialog{border-radius:var(--radius);border:1px solid var(--ui-text);border-top-width:2px;background:var(--ui-surface);box-shadow:0 24px 60px -20px #00000059}
+dialog h2{font-family:var(--display);font-weight:400;font-size:32px}
+
+/* Balance redaction (toggled by polish.js). The text stays in the DOM for screen readers. */
+.balance-redactable{position:relative;cursor:pointer;border-radius:2px}
+.balance-redactable::after{content:"";position:absolute;inset:.12em -.08em;background:#f3efe6;transform:scaleX(0);transform-origin:left center;transition:transform .35s cubic-bezier(.65,0,.35,1)}
+#chipSats.balance-redactable::after{background:var(--redact)}
+html[data-balance="hidden"] .balance-redactable::after{transform:scaleX(1)}
+#walletPanel .balance-hint,#walletPanel .balance-hint:hover{display:inline-block;min-height:28px;margin:6px 0 0;padding:2px 10px;background:transparent;border:1px solid #6b6456;border-radius:2px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#d8d1c2}
+#walletPanel .balance-hint:hover{border-color:#f3efe6;color:#f3efe6}
+#walletPanel .balance-hint:focus-visible{outline:2px solid #f3efe6;outline-offset:2px}
+
+/* Confirmation stamp, in place of the generic green tick. */
+.stamp{display:inline-block;margin:0 10px 4px 0;padding:2px 8px;border:2px solid var(--stamp);border-radius:2px;color:var(--stamp);font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;transform:rotate(-4deg);animation:stamp-in .38s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes stamp-in{from{opacity:0;transform:rotate(-4deg) scale(1.7)}to{opacity:1;transform:rotate(-4deg) scale(1)}}
+
+/* Footer: small print. */
+footer{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ui-muted);padding:40px 0 0}
+#effectsPreference{display:block;margin:12px auto 0;min-height:32px;padding:4px 10px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ui-muted);background:transparent;border:1px solid var(--ui-border-strong);border-radius:var(--radius)}
+#effectsPreference[aria-pressed="true"]{color:var(--ui-text);border-color:var(--ui-text)}
 
 /* Screen-reader-only text (balance announcements). */
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
-/* Success checkmark drawn beside confirmed wallet results. */
-.success-check{width:20px;height:20px;margin:0 8px -4px 0;fill:none;stroke:#16a34a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-html[data-theme="dark"] .success-check{stroke:#4ade80}
-.success-check circle,.success-check path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw-check .45s cubic-bezier(.23,1,.32,1) forwards}
-.success-check path{animation-delay:.25s}
-@keyframes draw-check{to{stroke-dashoffset:0}}
-@media(prefers-reduced-motion:reduce){.success-check circle,.success-check path{stroke-dashoffset:0}}
+@media(max-width:760px){main{padding-top:32px}.glass{padding:28px 24px}.intro{padding-bottom:24px}}
+@media(max-width:560px){.glass{padding:24px 18px;border-radius:var(--radius)}.brand{font-size:24px}h1,.intro h1{font-size:44px}.glass h2{font-size:32px}}
 
-/* Form fields: solid 2px focus ring that shows on any background. */
-input:focus,select:focus,textarea:focus{border-color:var(--ui-ring);box-shadow:0 0 0 1px var(--ui-ring),0 0 0 4px color-mix(in srgb,var(--ui-ring) 18%,transparent)}
-
-/* "Reduce visual effects" switch in the footer, and what it turns off. */
-#effectsPreference{display:block;margin:10px auto 0;min-height:36px;padding:6px 12px;font-size:13px;color:var(--ui-muted);background:transparent;border-color:var(--ui-border);box-shadow:none}
-#effectsPreference[aria-pressed="true"]{color:var(--ui-text);border-color:var(--ui-border-strong)}
-html[data-effects="reduced"] .orb,html[data-effects="reduced"] .glass::after,html[data-effects="reduced"] body::before,html[data-effects="reduced"] body::after{display:none}
-html[data-effects="reduced"] body{background:var(--ui-bg)}
-html[data-effects="reduced"] .glass{background:var(--ui-surface)}
-html[data-effects="reduced"] header{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--ui-bg)}
-html[data-effects="reduced"] .success-check circle,html[data-effects="reduced"] .success-check path{animation:none;stroke-dashoffset:0}
+/* Calm modes: no motion, bars simply present. Forced colours: no bars at all, so text shows. */
+@media(prefers-reduced-motion:reduce){.redact::after,.stamp{animation:none}.balance-redactable::after{transition:none}}
+html[data-effects="reduced"] .redact::after,html[data-effects="reduced"] .stamp{animation:none}
+html[data-effects="reduced"] .balance-redactable::after{transition:none}
+@media(forced-colors:active){.redact::after,.balance-redactable::after{display:none}.stamp{border-color:CanvasText;color:CanvasText}}
+@media print{.redact::after{display:none}}

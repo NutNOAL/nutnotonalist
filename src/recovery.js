@@ -22,26 +22,29 @@ export async function reclaim(wallet,p){
 }
 // Bounded, resumable scan. Restored wallets generate NEW secrets under a fresh seed,
 // never reuse a guessed counter from the lost wallet. Stop using the old wallet.
-export async function scanSeed(wallet){
+// found (optional) collects the unspent tokens restored in this call, so the caller can move them to the current seed.
+export async function scanSeed(wallet,found=[]){
  wallet.assertWritable();if(wallet.state.pending)throw Error('Resolve the pending operation before scanning.');
  const scan=wallet.state.seedRecovery;if(!scan)throw Error('No imported recovery seed.');
- const sources=scan.seeds??[scan.seed];let found=0;
+ const sources=scan.seeds??[scan.seed];const before=found.length;
  for(const seed of sources){const sdk=new Wallet(wallet.state.mint,{bip39seed:seedBytes(seed)});await sdk.loadMint();const {keysets}=await sdk.mint.getKeySets();
  for(const ks of keysets.filter(k=>k.unit==='sat')){
  const slot=seed+':'+ks.id;const start=scan.cursors[slot]??0;
  const {proofs}=await sdk.restore(start,100,{keysetId:ks.id});
  const states=await proofStates(sdk,proofs);
  if(states.some(s=>s.state==='PENDING'))throw Error('Restored tokens still pending at mint. Retry this scan later.');
- const available=proofs.filter((p,i)=>states[i].state==='UNSPENT');found+=available.length;mergeProofs(wallet.state,available);
+ const available=proofs.filter((p,i)=>states[i].state==='UNSPENT');found.push(...available);mergeProofs(wallet.state,available);
  scan.cursors[slot]=start+100;await wallet.persist();
  }}
- return `Scanned another 100 counters per sat keyset and source seed; found ${found} unspent tokens. Continue scanning for older activity; an empty batch is not proof of a complete restore.`;
+ return `Scanned another 100 counters per sat keyset and source seed; found ${found.length-before} unspent tokens. Continue scanning for older activity; an empty batch is not proof of a complete restore.`;
 }
 
 // Restore exactly the persisted outputs after an issued mint/swap response was lost.
 export async function restoreOutputs(sdk,outputs){
  if(!outputs.length)throw Error('No saved outputs to restore.');
  const result=await sdk.mint.restore({outputs:outputs.map(o=>o.blindedMessage)});
+ // notIssued: the mint answered and signed none of these outputs, so the operation that would have created them never happened.
+ if(!result.outputs.length&&!result.signatures.length)throw Object.assign(Error('Mint has not restored all saved outputs; keep the pending operation.'),{notIssued:true});
  if(result.outputs.length!==outputs.length||result.signatures.length!==outputs.length)throw Error('Mint has not restored all saved outputs; keep the pending operation.');
  const signatures=new Map(result.outputs.map((o,i)=>[o.B_,result.signatures[i]]));
  const proofs=outputs.map(o=>{const sig=signatures.get(o.blindedMessage.B_);if(!sig)throw Error('Missing restored signature');return o.toProof(sig,sdk.getKeyset(sig.id));});

@@ -1,4 +1,6 @@
 // cashu.me-style wallet popover — wires the slide-up panel to the existing wallet state.
+// Reads cashu-ts Amount values without implicit coercion (throws in cashu-ts v5).
+const num=x=>typeof x?.toBigInt==='function'?Number(x.toBigInt()):Number(x);
 // Receives getWalletCtx() that returns {state,wallet,save,total,httpsURL,sdk}.
 export function initWalletPopover(getCtx){
   const $=id=>document.getElementById(id);
@@ -210,7 +212,7 @@ export function initWalletPopover(getCtx){
       const invoice=$('wpPayInvoice').value,epoch=++reviewEpoch,revision=getCtx().paymentReviewVersion?.();
       const q=await wallet.quote(invoice);
       if(epoch!==reviewEpoch||revision!==getCtx().paymentReviewVersion?.()||wallet!==getCtx().wallet||invoice!==$('wpPayInvoice').value)throw Error('Payment review changed. Request a fresh quote.');
-      const selected=wallet.sdk.selectProofsToSend(state.proofs,Number(q.amount)+Number(q.fee_reserve),true);
+      const selected=wallet.sdk.selectProofsToSend(state.proofs,num(q.amount)+num(q.fee_reserve),true);
       const inputFee=wallet.sdk.getFeesForProofs(selected.send);
       popQuote=q;popQuoteRevision=revision;
       $('wpQuoteInfo').textContent=`Invoice: ${invoice} · Amount: ${q.amount} sats · Lightning fee reserve: ${q.fee_reserve} sats · Mint input fee: ${inputFee} sats. Available: ${total(state.proofs)} sats.`;
@@ -289,8 +291,22 @@ export function initWalletPopover(getCtx){
   // Send ecash: review exact cost, then create a bearer token from the balance.
   // The bearer token is shown only right after creation or on explicit request,
   // never re-rendered every time the popover opens. It stays in the encrypted vault.
-  function renderLastSent(state){const token=freshToken;$('wpEcashToken').value=token;$('wpEcashResult').hidden=!token;const show=$('wpEcashShowLast');if(show)show.hidden=!!token||!state?.lastSent?.token;}
-  $('wpEcashShowLast')?.addEventListener('click',()=>{const {state}=getCtx();freshToken=state?.lastSent?.token||'';renderLastSent(state);});
+  // Every created token is kept (newest first); wallets saved before the list existed only have lastSent.
+  const createdTokens=state=>Array.isArray(state?.sentTokens)?state.sentTokens:state?.lastSent?.token?[state.lastSent]:[];
+  function renderLastSent(state){const token=freshToken;$('wpEcashToken').value=token;$('wpEcashResult').hidden=!token;
+    const tokens=createdTokens(state),list=$('wpEcashSentList');
+    if(list){list.replaceChildren();list.hidden=!(token&&tokens.length>1);
+      if(!list.hidden){tokens.forEach((t,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=`${t.amount} sats · created ${String(t.createdAt??'earlier').slice(0,16).replace('T',' ')}`;list.append(o);});list.value=String(Math.max(0,tokens.findIndex(t=>t.token===token)));}}
+    const show=$('wpEcashShowLast');if(show){show.hidden=!!token||!tokens.length;show.textContent=tokens.length>1?`Show created tokens (${tokens.length})`:'Show last created token';}
+    const check=$('wpEcashCheckClaimed');if(check)check.hidden=!tokens.length;}
+  $('wpEcashShowLast')?.addEventListener('click',()=>{const {state}=getCtx();freshToken=createdTokens(state)[0]?.token||'';renderLastSent(state);});
+  $('wpEcashSentList')?.addEventListener('change',()=>{const {state}=getCtx();freshToken=createdTokens(state)[Number($('wpEcashSentList').value)]?.token||'';renderLastSent(state);});
+  $('wpEcashCheckClaimed')?.addEventListener('click',async()=>{
+    const {wallet}=getCtx();if(!wallet){wpStatus('Unlock your wallet first.');return;}
+    wpStatus('Checking created tokens with the mint…');
+    try{const {checkSentTokens}=await import('./send-ecash.js');const msg=await checkSentTokens(wallet);freshToken='';renderPop();wpStatus(msg);}
+    catch(e){wpStatus('Could not check tokens. '+e.message);}
+  });
   $('wpEcashAmount').addEventListener('input',()=>{ecashReview=null;$('wpEcashConfirm').hidden=true;$('wpEcashInfo').textContent='';});
   $('wpEcashReview').addEventListener('click',async()=>{
     const {state,wallet,total}=getCtx();
@@ -342,6 +358,14 @@ export function initWalletPopover(getCtx){
     const {wallet}=getCtx();
     if(!wallet){wpStatus('Unlock your wallet first.');return;}
     try{const purpose=wallet.state?.pending?.purpose,finishingSend=wallet.state?.pending?.kind==='send';const result=await wallet.recover();if(finishingSend&&!wallet.state?.pending)freshToken=wallet.state?.lastSent?.token||'';getCtx().paymentComplete?.({purpose,result,cardRevision:cardRecoveryContext?.wallet===wallet?cardRecoveryContext.cardRevision:undefined});wpStatus(result);renderPop();}catch(e){wpStatus(e.message);}
+  });
+
+  // An unpaid funding invoice must not lock the wallet: cancel it after the mint confirms it is unpaid (if paid, it is collected instead).
+  $('wpCancelFunding')?.addEventListener('click',async()=>{
+    const {wallet}=getCtx();
+    if(!wallet){wpStatus('Unlock your wallet first.');return;}
+    if(!globalThis.confirm?.('Cancel this funding invoice? Only cancel if you will NOT pay it: a payment made after cancelling would not reach this wallet.'))return;
+    try{const result=await wallet.discardFunding();wpStatus(result);renderPop();}catch(e){wpStatus('Invoice not cancelled. '+e.message);}
   });
 
   // Keep pending-payment recovery reachable from Send without leaving the wallet.

@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {OutputData,getDecodedToken} from '@cashu/cashu-ts';
 import {reviewEcashSend,sendEcash} from '../src/send-ecash.js';
+import {total} from '../src/wallet.js';
 import {CashWallet} from '../src/wallet.js';
 const id='009a1f293253e41e',C='02'+'11'.repeat(32);
 const proof=(secret,amount)=>({id,amount,secret,C});
@@ -34,7 +35,7 @@ test('send creates a same-mint token for the reviewed value and keeps the change
  const msg=await sendEcash(w,10,r);
  assert.match(msg,/10 sats/);assert.equal(w.state.pending,null);
  const token=getDecodedToken(w.state.lastSent.token,[id]);
- assert.equal(token.mint,'https://mint.example');assert.equal(token.proofs.reduce((n,p)=>n+Number(p.amount),0),11);
+ assert.equal(token.mint,'https://mint.example');assert.equal(total(token.proofs),11);
  assert.deepEqual(w.state.proofs.map(p=>p.secret).sort(),['b','k4']);
 });
 test('seeded wallets use deterministic outputs for the real send',async()=>{
@@ -53,7 +54,7 @@ test('interrupted send the mint never processed returns the funds',async()=>{
  const {w}=setup();const r=await reviewEcashSend(w,10);w.sdk.completeSwap=async()=>{throw Error('network');};
  const msg=await sendEcash(w,10,r);
  assert.match(msg,/cancelled/);assert.equal(w.state.pending,null);assert.equal(w.state.lastSent,undefined);
- assert.equal(w.state.proofs.reduce((n,p)=>n+Number(p.amount),0),20);
+ assert.equal(total(w.state.proofs),20);
 });
 test('interrupted send the mint did process stays reserved, then Check pending rebuilds the token',async()=>{
  const {w}=setup();const r=await reviewEcashSend(w,10);

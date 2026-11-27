@@ -11,7 +11,7 @@ export async function createAppServer({root='dist',production=false,publicOrigin
  const html=await fs.readFile(path.join(root,'index.html'),'utf8');
  const csp=html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
  if(!csp)throw Error('Built Content-Security-Policy missing; rebuild before starting.');
- const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png'};
+ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'};
  const json=(res,code,data)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(data));};
  // One inference slot. Clients turned away while it was busy get the next turn
  // before the previous holder, so one client cannot hold the slot back-to-back.
@@ -42,8 +42,10 @@ export async function createAppServer({root='dist',production=false,publicOrigin
      if(Object.keys(body).length){json(res,400,{error:'Invalid request.'});return;}
     }else if(Object.keys(body).length!==1||!(typeof body.id==='string'||typeof body.question==='string')){json(res,400,{error:'Invalid assistant request.'});return;}
     clearTimeout(timer);busy=true;lastHolder=client;waiting.delete(client);
-    try{json(res,200,url.pathname.endsWith('/status')?await status():await answer(body));}
-    finally{busy=false;}
+    // A visitor who disconnects must not keep holding the only inference slot: abort the model call so the slot frees at once.
+    const abandoned=new AbortController();const onClose=()=>{if(!res.writableEnded)abandoned.abort();};res.once('close',onClose);
+    try{json(res,200,url.pathname.endsWith('/status')?await status({signal:abandoned.signal}):await answer({...body,signal:abandoned.signal}));}
+    finally{busy=false;res.off('close',onClose);}
     return;
    }
    if(!['GET','HEAD'].includes(req.method)){res.writeHead(405);res.end();return;}

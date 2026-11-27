@@ -13,7 +13,7 @@ import {installBackup} from './backup-import.js';
 import {checkpoint} from './checkpoint.js';
 import {checkIP,compareIP} from './ip-check.js';
 import {requireConnection} from './connection.js';
-import {CashWallet,total,httpsURL} from './wallet.js';
+import {CashWallet,total,httpsURL,num} from './wallet.js';
 import {derive,seal,open} from './vault.js';
 import {STORE,LEGACY_STORE,migrateLegacyStore,hasStoredWallet} from './storage-key.js';
 const $=id=>document.getElementById(id);
@@ -36,7 +36,7 @@ action('lock',async()=>{walletPopover?.clearSensitive?.();if(wallet?.operationBu
 action('fund',async()=>{if(!wallet)throw Error('Unlock first.');const invoice=await wallet.fund(Number($('amount').value));$('invoiceOut').value=invoice;$('walletLink').href='lightning:'+invoice;$('funding').hidden=false;status('Pay this invoice from another Lightning wallet, then check pending to claim ecash.');});
 action('copy',async()=>{await navigator.clipboard.writeText($('invoiceOut').value);status('Funding invoice copied.');});
 action('check',async()=>{if(!wallet)throw Error('Unlock first.');status(await wallet.recover());if(!state.pending)$('funding').hidden=true;});
-action('quote',async()=>{guard();if(!wallet)throw Error('Unlock first.');paymentQuote=null;$('review').hidden=true;const revision=reviewRevision;const q=await wallet.quote($('payInvoice').value);if(revision!==reviewRevision)throw Error('Payment review changed. Request a new quote.');guard();const selected=wallet.sdk.selectProofsToSend(state.proofs,Number(q.amount)+Number(q.fee_reserve),true);const inputFee=wallet.sdk.getFeesForProofs(selected.send);paymentQuote=q;$('quoteInfo').textContent=`Amount: ${q.amount} sats · Lightning fee reserve: ${q.fee_reserve} sats. Mint input fee: ${inputFee} sats. Available: ${total(state.proofs)} sats.`;$('review').hidden=false;status('Review the amount and recipient before confirming.');});
+action('quote',async()=>{const confirming=confirmConnection();if(confirming)await confirming;if(!wallet)throw Error('Unlock first.');paymentQuote=null;$('review').hidden=true;const revision=reviewRevision;const q=await wallet.quote($('payInvoice').value);if(revision!==reviewRevision)throw Error('Payment review changed. Request a new quote.');guard();const selected=wallet.sdk.selectProofsToSend(state.proofs,num(q.amount)+num(q.fee_reserve),true);const inputFee=wallet.sdk.getFeesForProofs(selected.send);paymentQuote=q;$('quoteInfo').textContent=`Amount: ${q.amount} sats · Lightning fee reserve: ${q.fee_reserve} sats. Mint input fee: ${inputFee} sats. Available: ${total(state.proofs)} sats.`;$('review').hidden=false;status('Review the amount and recipient before confirming.');});
 $('payInvoice').oninput=invalidateReview;
 action('pay',async()=>{guard();if(!wallet||!paymentQuote)throw Error('Review a fresh quote first.');if($('purpose').value==='card'){const revision=reviewRevision;await cardCheckpoint('purchase');guard();if(revision!==reviewRevision||!paymentQuote)throw Error('Connection or review changed. Request a fresh quote.');}const q=paymentQuote;paymentQuote=null;$('review').hidden=true;const cardRevision=cardFlowRevision;const result=await wallet.pay(q,$('purpose').value);status(result);completePayment({purpose:$('purpose').value,result,cardRevision});if($('purpose').value==='card')$('cardInvoiceState').textContent=result==='Lightning payment confirmed by mint'?'Provider invoice: paid (mint-confirmed)':'Provider payment: unresolved — check Activity';});
 action('backup',async()=>{if(!state)throw Error('Unlock first.');await save();const url=URL.createObjectURL(new Blob([localStorage.getItem(STORE)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='NutNOAL-encrypted-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status('Encrypted backup downloaded. Keep it and your passphrase safe.');});
@@ -58,7 +58,10 @@ walletPopover=initWalletPopover(()=>({
      await cardCheckpoint('purchase');
      guard('card');
      if(quoteRevision!==reviewRevision)throw Error('Connection changed. Request a fresh quote.');
-   }else guard(purpose);
+   }else{
+     await confirmConnection(purpose);
+     if(quoteRevision!==reviewRevision)throw Error('Connection changed. Request a fresh quote.');
+   }
  },
  paymentComplete:completePayment
 
@@ -107,7 +110,7 @@ function installPrivacyStep(){
  if(vpnHelp&&setup.contains(vpnHelp))connection.insertBefore(vpnHelp,setup);
  const privacy=document.createElement('section');
  privacy.className='glass privacy-review';privacy.dataset.page='privacy';privacy.hidden=true;
- privacy.innerHTML='<p class="eyebrow">STEP 00 · PRIVACY</p><h2>Review privacy.</h2><p class="note">These steps reduce some exposure. They do not make a card donation anonymous.</p>';
+ privacy.innerHTML='<p class="eyebrow">STEP 00 · PRIVACY</p><h2>Before you start</h2><p class="note">These steps reduce some exposure. They do not make a card donation anonymous.</p>';
  // Privacy is a reference screen, not a set of hidden disclosures. Preserve
  // its controls while presenting every area as a readable, open section.
  for(const detail of [...setup.querySelectorAll(':scope > details')]){
@@ -122,7 +125,7 @@ function installPrivacyStep(){
  footer.append(next);privacy.append(footer);
  setup.remove();
  connection.before(privacy);
- const link=document.createElement('a');link.href='#privacy';link.textContent='0 · Review privacy';steps.prepend(link);
+ const link=document.createElement('a');link.href='#privacy';link.textContent='00 Privacy';steps.prepend(link);
  const back=document.createElement('a');back.className='back-link';back.href='#privacy';back.textContent='← Review privacy';connection.prepend(back);
  document.querySelector('.brand')?.setAttribute('href','#privacy');
 }
@@ -167,6 +170,9 @@ journeyObserver.observe($('balance'),{childList:true});
 showPage();
 
 function guard(purpose=$('purpose').value){requireConnection({purpose,vpn:$('vpn').value,location:$('location').value,eligible:$('cardEligible').checked});}
+// Leaving the tab clears the VPN confirmation (see visibilitychange). For a donation, ask again in place instead of sending the user back to Connection; card payments already use their own checkpoint.
+// Synchronous when already confirmed (returns null), so callers keep their existing timing; otherwise returns the checkpoint promise.
+function confirmConnection(purpose=$('purpose').value){try{guard(purpose);return null;}catch(error){if(purpose!=='donation')throw error;return cardCheckpoint('payment').then(()=>guard(purpose));}}
 function invalidateReview(){reviewRevision++;paymentQuote=null;$('review').hidden=true;}
 for(const id of ['vpn','location','cardEligible'])$(id).addEventListener('change',invalidateReview);
 action('cardProvider',async()=>{if(!$('cardEligible').checked)throw Error('Check card eligibility, acceptance and fees first.');await cardCheckpoint('purchase');guard('card');window.open(httpsURL($('cardProviderUrl').value),'_blank','noopener,noreferrer');status('Card provider opened. Purchase status is unverified.');});
@@ -211,7 +217,7 @@ action('checkIP',async()=>{
 action('clearIP',async()=>{previousIP=undefined;$('ipResult').textContent='No IP check performed. VPN status unverified.';});
 
 function syncReview(){$('cardCheckout').hidden=!cardCheckoutMode;$('invoiceReview').hidden=cardCheckoutMode;}
-async function cardCheckpoint(stage){const donation=stage==='donation';await checkpoint($('connectionCheckpoint'),donation?'Confirm VPN before checkout':'Confirm VPN before buying a card',donation?'Open your VPN app and confirm it is connected. A location change is optional and does not prove privacy. Confirm below to open the donation checkout. NutNOAL cannot detect your VPN.':'Check your VPN app before buying. A location change is optional and does not prove privacy. Your Cashu wallet pays the provider invoice; the provider issues the card.','VPN on · continue');$('vpn').value='on';if($('location').value==='change')$('location').value='done';$('vpnStatus').textContent='VPN confirmed by you—not independently verified.';updateJourney();}
+async function cardCheckpoint(stage){const donation=stage==='donation';await checkpoint($('connectionCheckpoint'),stage==='payment'?'Confirm VPN before paying':donation?'Confirm VPN before checkout':'Confirm VPN before buying a card',stage==='payment'?'Your VPN confirmation was cleared when you left this page. Open your VPN app and check it is connected. A location change is optional and does not prove privacy. Confirm below to pay this invoice. NutNOAL cannot detect your VPN.':donation?'Open your VPN app and confirm it is connected. A location change is optional and does not prove privacy. Confirm below to open the donation checkout. NutNOAL cannot detect your VPN.':'Check your VPN app before buying. A location change is optional and does not prove privacy. Your Cashu wallet pays the provider invoice; the provider issues the card.','VPN on · continue');$('vpn').value='on';if($('location').value==='change')$('location').value='done';$('vpnStatus').textContent='VPN confirmed by you—not independently verified.';updateJourney();}
 $('cardReceived').addEventListener('change',()=>{checkoutAttempted=false;$('receiptStep').hidden=true;$('donationState').textContent='Donation: not verified';syncReview();});
 
 $('seedFile').onchange=async e=>{try{if(state||hasStoredWallet(localStorage))throw Error('Use an empty browser profile; never overwrite an existing wallet.');const file=e.target.files[0];if(!file||file.size>4096)throw Error('Choose a small NutNOAL seed file.');const candidate=parseRecovery(await file.text());httpsURL(candidate.mint);importedSeed=candidate;$('mint').value=candidate.mint;status('Seed selected. Stop using the old wallet. Enter a NEW vault passphrase, create the recovery wallet, then scan below.');}catch(error){importedSeed=undefined;status(error.message);}finally{e.target.value='';}};
@@ -225,7 +231,7 @@ action('showPhrase',async()=>{if(!state?.mnemonic)throw Error('This older wallet
 action('hidePhrase',async()=>{$('phraseOut').value='';$('phrasePanel').hidden=true;});
 
 action('onchainCreate',async()=>{if(!wallet)throw Error('Unlock first.');const d=await createDeposit(wallet);showDeposit(d);status('Deposit address saved. Save an encrypted backup BEFORE sending bitcoin.');});
-function showDeposit(d){const q=d.quote;const expired=q.expiry!==null&&q.expiry*1000<=Date.now();$('onchainAddress').value=expired?'Expired — do not send. Check existing deposits below.':q.request;$('onchainTerms').textContent='Minimum per transaction: '+(d.settings.min_amount??'not specified')+' sats · Maximum claim: '+(d.settings.max_amount??'not specified')+' sats · Confirmations: '+(d.settings.options?.confirmations??'ask mint')+' · Expiry: '+(q.expiry?new Date(q.expiry*1000).toISOString():'none specified')+'. Verify Bitcoin network in your sending wallet. Network fees are additional.';}
+function showDeposit(d){const q=d.quote;const expired=q.expiry!==null&&q.expiry*1000<=Date.now();$('onchainAddress').value=expired?'Expired — do not send. Create a new address; older addresses are still checked for deposits.':q.request;$('onchainTerms').textContent='Minimum per transaction: '+(d.settings.min_amount??'not specified')+' sats · Maximum claim: '+(d.settings.max_amount??'not specified')+' sats · Confirmations: '+(d.settings.options?.confirmations??'ask mint')+' · Expiry: '+(q.expiry?new Date(q.expiry*1000).toISOString():'none specified')+'. Verify Bitcoin network in your sending wallet. Network fees are additional.';}
 action('onchainClaim',async()=>{if(!wallet)throw Error('Unlock first.');status(await claimDeposit(wallet));showDeposit(state.onchain);});
 
 let receiveReview;
