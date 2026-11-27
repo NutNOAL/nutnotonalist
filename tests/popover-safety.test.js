@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
-function setup(){
+function setup({stored=null}={}){
  const nodes=new Map(),events={};
  const get=id=>{
   if(!nodes.has(id))nodes.set(id,{value:'',hidden:true,textContent:'',checked:false,disabled:false,dataset:{},style:{},children:[],listeners:{},
@@ -18,7 +18,7 @@ function setup(){
   authorizePayment:async({quoteRevision})=>{if(quoteRevision!==ctx.revision)throw Error('stale');}};
  ctx.wallet={sdk:{selectProofsToSend:()=>({send:[]}),getFeesForProofs:()=>0}};
  const document={getElementById:get,querySelectorAll:()=>[],visibilityState:'visible',createElement:()=>({value:'',textContent:''}),addEventListener:(e,f)=>events[e]=f};
- const sandbox=vm.createContext({document,window:{},localStorage:{getItem:()=>null},setInterval,clearInterval});
+ const sandbox=vm.createContext({document,window:{},localStorage:{getItem:()=>stored},setInterval,clearInterval});
  vm.runInContext(fs.readFileSync('src/wallet-popover.js','utf8').replace('export function','function'),sandbox);
  const api=sandbox.initWalletPopover(()=>ctx);
  return {get,ctx,api,hide:()=>{document.visibilityState='hidden';events.visibilitychange();}};
@@ -106,4 +106,13 @@ test('empty restore phrase cannot create a new wallet',async()=>{
  get('unlock').onclick=async()=>{calls++;};
  await get('wpRestoreBtn').fire('click');
  assert.equal(calls,0);assert.match(get('wpRecoverStatus').textContent,/original recovery phrase/);
+});
+test('create and restore never try to decrypt an existing saved wallet',async()=>{
+ for(const [button,status] of [['wpUnlock','wpSetupStatus'],['wpRestoreBtn','wpRecoverStatus']]){
+  const {get,ctx}=setup({stored:'{"version":1}'});ctx.state=null;let unlocked=false;
+  get('unlock').onclick=async()=>{unlocked=true;};
+  get('wpPassword').value=get('wpPasswordRecover').value='a new passphrase';get('wpRestorePhrase').value='phrase words';
+  await get(button).fire('click');
+  assert.equal(unlocked,false);assert.match(get(status).textContent,/already saved in this browser/);assert.equal(get('wpGoUnlock').hidden,false);
+ }
 });

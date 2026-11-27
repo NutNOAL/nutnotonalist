@@ -131,6 +131,12 @@ export function initWalletPopover(getCtx){
     if(statusId==='wpRecoverStatus'&&!phrase?.trim()){wpSetupStatus('Enter your original recovery phrase before restoring.',statusId);return;}
     const {state:currentState}=getCtx();
     if(currentState){wpSetupStatus('Already unlocked.',statusId);return;}
+    // Create/restore must never fall through to decrypting (or replacing) a wallet already saved here.
+    if(statusId!=='wpUnlockStatus'&&localStorage.getItem('quiet-give-v1')){
+      wpSetupStatus('A wallet is already saved in this browser. Use “Unlock wallet” with that wallet’s password. Creating or restoring another wallet requires an empty browser profile.',statusId);
+      const unlockBtn=$('wpGoUnlock');if(unlockBtn)unlockBtn.hidden=false;
+      return;
+    }
     const mainPwd=$('password'),mainMint=$('mint'),mainPhrase=$('restorePhrase');
     if(!mainPwd){wpSetupStatus('Use the Wallet section to unlock.',statusId);return;}
     mainPwd.value=pwd||'';
