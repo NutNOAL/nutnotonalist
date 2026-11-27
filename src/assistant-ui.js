@@ -8,7 +8,8 @@ function clear(){pending?.abort();pending=undefined;el('assistantAnswer').textCo
 function showSource(){clear();el('assistantSource').textContent=KNOWLEDGE.find(x=>x.id===el('assistantTopic').value)?.text||'';}
 el('assistantTopic').onchange=showSource;
 el('assistantEnabled').onchange=clear;
-el('assistantCancel').onclick=clear;
+// Cancel / clear also empties the question; asking keeps it.
+el('assistantCancel').onclick=()=>{clear();el('assistantQuestion').value='';};
 el('assistantTest').onclick=async()=>{
  el('assistantTest').disabled=true;el('assistantTestStatus').textContent='Checking VPS assistant…';
  try{const result=await diagnose();el('assistantTestStatus').textContent=result.message;}

@@ -548,3 +548,8 @@ input,select{min-height:44px}
 
 /* Setup choice buttons: identical box so New wallet and Recover line up */
 .wp-choice-row>.wp-choice-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;margin:0;min-height:96px}
+/* Cashu tokens are long single strings: give the paste and output boxes room. */
+#wpReceiveToken,#wpEcashToken,#receiveToken{min-height:180px;resize:vertical;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;line-height:1.45}
+/* Read-only output can be smaller; editable boxes stay 16px so iOS does not zoom on focus. */
+#wpEcashToken{font-size:13px}
+@media(max-width:560px){#wpReceiveToken,#wpEcashToken,#receiveToken{min-height:150px}}
