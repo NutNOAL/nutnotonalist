@@ -36,7 +36,7 @@ Browser
 Node server
   ├─ serves only the built dist/ artifact
   ├─ exposes /healthz
-  └─ bridges educational assistant requests to loopback Ollama
+  └─ bridges bounded educational requests to local Ollama or an authenticated HTTPS bridge
 
 Ollama (optional)
   └─ listens on 127.0.0.1:11434 on the same host as Node
@@ -107,8 +107,10 @@ Read [DEPLOY-FLY.md](DEPLOY-FLY.md) before deployment. Confirm the `app` name an
 - Never commit `.env` files, API keys, access tokens, recovery phrases, encrypted backups, or exported wallet files.
 - Use HTTPS in deployment; do not serve a real wallet over plaintext HTTP.
 - Keep Ollama on loopback or behind an authenticated private bridge.
-- The public AI endpoint is resource-sensitive. Before exposing it broadly, add deployment-level rate limiting and abuse controls.
-- The payment-page checker code is SSRF-hardened with HTTPS-only URLs, DNS pinning, private-address rejection, response limits, timeouts, and no redirect following. It is not proof that a checkout supports a payment method.
+- The public assistant enforces exact-origin POST requests, JSON/body limits, timeouts, one concurrent inference, and in-memory budgets of 10 requests per client and 30 total per minute per process. Forwarded client headers are deliberately not trusted; visitors behind a proxy share its bucket. These controls are not authentication or distributed quotas. Add perimeter controls/shared limits before scaling to multiple machines.
+- HTTP responses include CSP (with the generated import-map hash), anti-framing, no-referrer, nosniff, restricted Permissions-Policy, and production HSTS. Production startup requires an exact HTTPS `PUBLIC_ORIGIN`.
+- The public payment-check proxy is disabled. The optional local companion remains separate; its detection is not proof of checkout support.
+- Server-only assistant and transport modules are excluded from the public build. Remote model access requires HTTPS and a server-side token, never browser credentials.
 - This checkout should be a normal Git worktree with its metadata in `.git/`. Do not commit Git-internal files such as `HEAD`, `objects/`, `hooks/`, `config`, or `packed-refs` as project files.
 
 ## Tests and verification boundaries
@@ -116,6 +118,8 @@ Read [DEPLOY-FLY.md](DEPLOY-FLY.md) before deployment. Confirm the `app` name an
 The suite covers encrypted storage, quote validation and races, operation serialization, pending-payment recovery, backup import, recovery scanning, wallet popover secret clearing, card handoffs, assistant validation, URL safety, and supply-chain policy.
 
 Passing tests are not the same as an independent audit or a real-value payment test. Fake-mint and mocked-browser tests must not be represented as proof of production funds safety.
+
+The misplaced root Git metadata was removed from the current index and preserved outside the repository. The active `.git/` is unchanged; older commits still contain that historical metadata. No history rewrite was performed. Checkout files have group/other write permission removed. Pattern scans found no live secrets, but cannot guarantee absence of every possible secret. Docker image and live remote-Ollama deployment require separate verification.
 
 ## Repository layout
 
@@ -130,3 +134,4 @@ Passing tests are not the same as an independent audit or a real-value payment t
 ## License
 
 No license has been declared. Unless a license is added, all rights are reserved by the repository owner.
+# nutnoalist
