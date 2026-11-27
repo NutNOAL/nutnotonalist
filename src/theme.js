@@ -18,7 +18,7 @@ function applyTheme() {
   control.setAttribute('aria-label', label);
   control.title = label;
   control.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${dark ? icons.sun : icons.moon}</svg>`;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#101c25' : '#172b3a');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#09090b' : '#fafafa');
 }
 control.addEventListener('click', () => {
   preference = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';

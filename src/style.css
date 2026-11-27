@@ -126,7 +126,7 @@ header .btn-assistant span{display:inline;color:inherit;font:inherit;letter-spac
 /* Restrained application shell: solid surfaces, practical hierarchy, no decoration. */
 :root{--ui-bg:#f5f7f8;--ui-surface:#fff;--ui-subtle:#eef2f4;--ui-border:#d6dee3;--ui-text:#17242d;--ui-muted:#62727d;--ui-accent:#1f6b70;--ui-accent-hover:#17575b;--ui-ring:#1f6b70;font-family:ui-sans-serif,system-ui,sans-serif;color:var(--ui-text);background:var(--ui-bg)}
 body{background:var(--ui-bg);color:var(--ui-text);isolation:auto}.orb{display:none}header{max-width:none;margin:0;padding:16px max(24px,calc((100vw - 1080px)/2));background:var(--ui-surface);border-bottom:1px solid var(--ui-border);align-items:start;box-shadow:none}.brand{font-size:20px;font-weight:700;letter-spacing:-.35px;color:var(--ui-text)}header>span{display:none}main{max-width:900px;padding:32px 24px}.intro{padding:0 0 24px;max-width:none}.intro h1{margin:0;font-size:28px;line-height:1.2;font-weight:650;letter-spacing:-.65px}.intro h1 em{font:inherit;color:inherit}.header-flow{gap:9px}.header-flow .flow-mode{font-size:12px;color:var(--ui-muted);font-weight:600}.header-flow .flow-mode select{width:248px;border-radius:7px;border:1px solid var(--ui-border);background:var(--ui-surface);color:var(--ui-text);box-shadow:none}.header-wallet{gap:1px}.header-help{color:var(--ui-muted);font-weight:600}.header-help:hover{color:var(--ui-text);background:var(--ui-subtle)}.wallet-controls{gap:6px}
-.steps{display:flex;gap:0;margin:0 0 24px;overflow-x:auto;border-bottom:1px solid var(--ui-border)}.steps a{flex:0 0 auto;min-height:42px;padding:11px 14px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--ui-muted);box-shadow:none;text-align:left;font-size:14px}.steps a:hover{background:var(--ui-subtle);color:var(--ui-text);filter:none}.steps a[aria-current="step"]{border:0;border-bottom:2px solid var(--ui-accent);background:transparent;color:var(--ui-text);box-shadow:none}.utility-nav{display:none}.flow-layout{display:block}.glass,.task-card,.funding-choice{background:var(--ui-surface);border:1px solid var(--ui-border);border-radius:10px;box-shadow:0 1px 3px #17242d12;backdrop-filter:none}.glass::before{display:none}.glass{padding:24px}.task-card{padding:18px}.funding-choice{padding:8px 14px}.eyebrow{color:var(--ui-muted);font-size:13px;letter-spacing:0;text-transform:none}.glass h2{font-size:22px;font-weight:650;letter-spacing:-.25px;margin-bottom:16px}.glass h3{font-weight:650}h1,h2,h3,p{color:inherit}.note{color:var(--ui-muted)}
+.steps{display:flex;gap:0;margin:0 0 24px;overflow-x:auto;border-bottom:1px solid var(--ui-border)}.steps a{flex:0 0 auto;min-height:42px;padding:11px 14px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--ui-muted);box-shadow:none;text-align:left;font-size:14px}.steps a:hover{background:var(--ui-subtle);color:var(--ui-text);filter:none}.steps a[aria-current="step"]{border:0;border-bottom:2px solid var(--ui-accent);background:transparent;color:var(--ui-text);box-shadow:none}.utility-nav{display:none}.flow-layout{display:block}.glass,.task-card,.funding-choice{background:var(--ui-surface);border:1px solid var(--ui-border);border-radius:10px;box-shadow:0 1px 3px #17242d12;backdrop-filter:none}.glass::before{display:none}.glass{padding:24px}.task-card{padding:18px}.funding-choice{padding:8px 14px}.eyebrow{color:var(--ui-muted);font-size:13px;letter-spacing:0;text-transform:none}.glass h2{font-size:22px;font-weight:650;letter-spacing:-.25px;margin-bottom:16px}.glass h3{font-weight:650}h1,h2,h3,p{color:inherit}.note,.instructions,[data-theme="dark"] .instructions{color:var(--ui-muted)}
 button,.button{min-height:40px;padding:9px 13px;border:1px solid var(--ui-border);border-radius:7px;background:var(--ui-surface);color:var(--ui-text);box-shadow:none;backdrop-filter:none;font-weight:600;transition:background-color .15s ease,border-color .15s ease,color .15s ease}button:hover,.button:hover{filter:none;background:var(--ui-subtle);border-color:#b7c4cb}.primary{background:var(--ui-accent);border-color:var(--ui-accent);color:#fff;box-shadow:none}.primary:hover{background:var(--ui-accent-hover);border-color:var(--ui-accent-hover);color:#fff}input,textarea,select{border:1px solid var(--ui-border);border-radius:7px;background:var(--ui-surface);box-shadow:none;color:var(--ui-text)}input:focus,textarea:focus,select:focus,button:focus-visible,.steps a:focus-visible{outline:2px solid var(--ui-ring);outline-offset:2px}.steps a:focus-visible{outline-offset:-2px}label{color:var(--ui-text);font-size:14px;font-weight:600}label:has(input[type=checkbox]){background:var(--ui-subtle);border-color:var(--ui-border);border-radius:7px}#status{max-width:none;margin:0 0 20px;padding:12px 14px;border:1px solid var(--ui-border);border-left:3px solid var(--ui-accent);border-radius:7px;background:var(--ui-subtle);box-shadow:none}.card-privacy,.recovery-tools,#review{border-radius:8px;background:var(--ui-subtle);border-color:var(--ui-border);box-shadow:none}.pill{border-radius:7px;background:var(--ui-subtle);color:var(--ui-text);border-color:var(--ui-border)}
 #walletChip{min-height:40px;padding:8px 12px;border-radius:7px;background:var(--ui-surface);border-color:var(--ui-border);box-shadow:none;color:var(--ui-text)}#walletChip:hover{box-shadow:none;background:var(--ui-subtle)}#walletChip .chip-label{color:var(--ui-muted);letter-spacing:.5px}#walletPopover{background:transparent}#walletBackdrop{background:#17242d66;backdrop-filter:none}#walletPanel{background:var(--ui-surface);border:1px solid var(--ui-border);border-radius:12px;box-shadow:0 8px 24px #17242d1f}#walletPopover.open #walletPanel{transform:translateX(0)}.wp-drag{display:none}.wp-header{padding:18px 20px 12px;border-bottom:1px solid var(--ui-border)}.wp-header h2{font-size:18px}.wp-balance{padding:18px 20px 12px;border-bottom:1px solid var(--ui-border)}.wp-balance .amount{font-size:40px}.wp-tabs{border-bottom:1px solid var(--ui-border)}.wp-tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;box-shadow:none}.wp-tabs button.active{border-bottom-color:var(--ui-accent);background:transparent;color:var(--ui-text)}.wp-body{padding:18px 20px}.wp-close{box-shadow:none}
 section[data-page]{animation:none}@media(max-width:560px){header{padding:14px 16px}.header-flow .brand{font-size:18px}.header-flow .flow-mode select{width:min(54vw,220px)}main{padding:24px 16px}.intro h1{font-size:25px}.steps a{font-size:13px;padding:10px}.glass{padding:18px;border-radius:8px}.header-help{padding:5px 0}.wallet-controls{gap:4px}#walletPanel{border-radius:12px 12px 0 0}}
@@ -401,3 +401,114 @@ main{max-width:1040px;padding:36px 24px 48px}
 header{position:relative;padding-right:max(84px,calc((100vw - 1080px)/2 + 60px))}
 header>#themePreference{position:absolute;right:max(20px,calc((100vw - 1080px)/2));top:16px}
 @media(max-width:760px){header{padding-top:68px;padding-right:16px}header>#themePreference{right:16px;top:12px}}
+
+/* DevFlow-style refresh (after v0 "DevFlow SaaS" template; original CSS, no remote assets):
+   neutral zinc surfaces, hairline borders, faint grid backdrop, high-contrast primary,
+   and one shared content column so header, steps and cards line up. */
+:root{--col:992px;--gutter:24px;--ui-bg:#fafafa;--ui-surface:#ffffff;--ui-subtle:#f4f4f5;--ui-border:#e4e4e7;--ui-border-strong:#d4d4d8;--ui-text:#09090b;--ui-muted:#52525b;--ui-accent:#4f46e5;--ui-accent-hover:#4338ca;--ui-ring:#6366f1;--ui-navy:#ffffff;--ui-header-text:#09090b;--ui-header-muted:#52525b;--btn-bg:#09090b;--btn-text:#fafafa;--btn-hover:#27272a;--grid-line:#09090b0a;--glow:#6366f122;font-family:"Geist","Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+html[data-theme="dark"]{--ui-bg:#09090b;--ui-surface:#111113;--ui-subtle:#18181b;--ui-border:#27272a;--ui-border-strong:#3f3f46;--ui-text:#fafafa;--ui-muted:#a1a1aa;--ui-accent:#a5b4fc;--ui-accent-hover:#c7d2fe;--ui-ring:#818cf8;--ui-navy:#09090b;--ui-header-text:#fafafa;--ui-header-muted:#a1a1aa;--btn-bg:#fafafa;--btn-text:#09090b;--btn-hover:#e4e4e7;--grid-line:#ffffff08;--glow:#6366f12e}
+html{background:var(--ui-bg)}
+body{color:var(--ui-text);background:radial-gradient(ellipse 70% 420px at 50% -80px,var(--glow),transparent 70%),linear-gradient(var(--grid-line) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,var(--grid-line) 1px,transparent 1px) 0 0/48px 48px,var(--ui-bg);background-attachment:scroll}
+.orb{display:none}
+
+/* Header: sticky, translucent, aligned to the main column. */
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;max-width:none;margin:0;padding:12px max(var(--gutter),calc((100% - var(--col))/2));background:color-mix(in srgb,var(--ui-bg) 80%,transparent);border-bottom:1px solid var(--ui-border);box-shadow:none;color:var(--ui-header-text)}
+@supports(backdrop-filter:blur(12px)){header{-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%)}}
+.header-brand{flex:1 1 0;min-width:0}
+.header-center{flex:0 0 auto;display:flex;justify-content:center}
+.header-wallet{flex:1 1 0;display:flex;justify-content:flex-end;align-items:center;gap:8px;min-width:0}
+header>#themePreference{position:static;flex:0 0 auto;order:4}
+.brand{display:flex;align-items:baseline;gap:10px;font-size:17px;font-weight:650;letter-spacing:-.02em;color:var(--ui-header-text)}
+.brand span{display:inline;margin:0;font-size:13px;font-weight:450;color:var(--ui-header-muted);white-space:nowrap}
+header .btn-assistant,header .btn-assistant:hover{background:var(--ui-subtle);border:1px solid var(--ui-border);color:var(--ui-text);box-shadow:none;border-radius:999px;min-height:36px;padding:6px 14px;font-size:13px;font-weight:500}
+header .btn-assistant:hover{border-color:var(--ui-border-strong)}
+header #walletChip,header #walletChip:hover,[data-theme="dark"] header #walletChip:hover{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:4px 12px 4px 6px;margin:0;border-radius:999px;background:var(--ui-surface);border:1px solid var(--ui-border);color:var(--ui-text);box-shadow:none}
+header #walletChip:hover{border-color:var(--ui-border-strong)}
+#walletChip .chip-label{font-size:12px;letter-spacing:.02em;color:var(--ui-muted)}
+#walletChip .chip-sats{font-variant-numeric:tabular-nums;font-weight:600}
+header #lock{margin:0}
+#themePreference,#themePreference:hover{display:inline-grid;place-items:center;width:36px;height:36px;min-height:36px;padding:0;margin:0;border-radius:999px;background:var(--ui-surface);border:1px solid var(--ui-border);color:var(--ui-text);box-shadow:none}
+#themePreference svg{width:18px;height:18px}
+header a:focus-visible,header button:focus-visible{outline:2px solid var(--ui-ring);outline-offset:2px}
+
+/* Main column shares the header's width and gutters. */
+main{max-width:calc(var(--col) + 2*var(--gutter));margin:0 auto;padding:48px var(--gutter) 56px}
+.intro{padding:0 0 28px}
+.intro h1{margin:0;font-size:clamp(30px,4vw,44px);font-weight:650;letter-spacing:-.04em;line-height:1.1;background:linear-gradient(180deg,var(--ui-text) 30%,color-mix(in srgb,var(--ui-text) 55%,transparent));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* Steps: equal segments in one bordered track. */
+.steps,.steps:hover{display:flex;flex-wrap:nowrap;grid-template-areas:none;gap:4px;margin:0 0 24px;padding:4px;background:var(--ui-subtle);border:1px solid var(--ui-border);border-radius:12px;box-shadow:none}
+.steps a,.steps a:hover,[data-theme] main .steps a:not(.button){flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;min-height:38px;padding:8px 10px;margin:0;border:0;border-radius:8px;background:transparent;box-shadow:none;color:var(--ui-muted);font-size:13px;font-weight:500;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps a:hover,[data-theme] main .steps a:not(.button):hover{color:var(--ui-text)}
+.steps a[aria-current="step"],[data-theme] main .steps a[aria-current="step"]{background:var(--ui-surface);color:var(--ui-text);border:0;box-shadow:0 1px 2px #0000001a,0 0 0 1px var(--ui-border)}
+
+/* Cards */
+.glass,.summary{background:var(--ui-surface);border:1px solid var(--ui-border);border-radius:16px;padding:32px;box-shadow:0 1px 2px #0000000d;-webkit-backdrop-filter:none;backdrop-filter:none}
+.glass::before{display:none}
+.glass h2{margin:0 0 12px;font-size:clamp(22px,2.4vw,28px);font-weight:650;letter-spacing:-.03em;color:var(--ui-text)}
+.glass h2:focus,.glass h2:focus-visible,[tabindex="-1"]:focus{outline:none}
+.glass>p:not(.eyebrow){color:var(--ui-muted)}
+.glass h3{font-size:16px;font-weight:600;letter-spacing:-.01em;margin:28px 0 10px}
+.privacy-review>h3,.card-receipt-handoff{border-color:var(--ui-border)}
+.note{color:var(--ui-muted)}
+.back-link{display:inline-flex;margin-bottom:16px;color:var(--ui-muted);text-decoration:none}
+.back-link:hover{color:var(--ui-text)}
+.flow-layout{gap:24px}
+#status:empty{display:none}
+#status{margin:0 0 24px;padding:14px 18px;border:1px solid var(--ui-border);border-radius:12px;background:var(--ui-subtle);color:var(--ui-text)}
+
+/* Form controls */
+label{color:var(--ui-text);font-weight:500}
+input,select,textarea{min-height:42px;padding:10px 12px;border:1px solid var(--ui-border);border-radius:10px;background:var(--ui-bg);color:var(--ui-text);box-shadow:none;font-size:14px}
+input:hover,select:hover,textarea:hover{border-color:var(--ui-border-strong)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ui-ring);box-shadow:0 0 0 3px color-mix(in srgb,var(--ui-ring) 25%,transparent)}
+input[type=checkbox]{min-height:0;accent-color:var(--ui-accent)}
+details>summary{cursor:pointer;color:var(--ui-text);font-weight:500}
+
+/* Buttons: neutral secondary, inverted primary. Consistent gaps instead of ad-hoc margins. */
+button:not(.wp-tab),.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 16px;margin:6px 8px 6px 0;border:1px solid var(--ui-border);border-radius:10px;background:var(--ui-surface);color:var(--ui-text);font-size:14px;font-weight:500;line-height:1.2;box-shadow:0 1px 2px #0000000d;-webkit-backdrop-filter:none;backdrop-filter:none;filter:none;transition:background .15s,border-color .15s,color .15s}
+button:not(.wp-tab):hover:not(:disabled),.button:hover{background:var(--ui-subtle);border-color:var(--ui-border-strong);filter:none}
+button.primary,.button.primary,.wp-choice-btn.primary,[data-theme="dark"] button.primary,[data-theme="dark"] .button.primary,[data-theme="dark"] .wp-choice-btn.primary{background:var(--btn-bg);border-color:var(--btn-bg);color:var(--btn-text);font-weight:600}
+button.primary:hover:not(:disabled),.button.primary:hover,.wp-choice-btn.primary:hover,[data-theme="dark"] button.primary:hover:not(:disabled),[data-theme="dark"] .button.primary:hover{background:var(--btn-hover);border-color:var(--btn-hover);color:var(--btn-text)}
+button:focus-visible,.button:focus-visible,.steps a:focus-visible{outline:2px solid var(--ui-ring);outline-offset:2px}
+.flow-next{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:32px;padding-top:24px;border-top:1px solid var(--ui-border)}
+.flow-next button{margin:0}
+.flow-next .primary{min-height:44px;min-width:180px;border-radius:10px}
+
+/* Card provider list: content left, actions in one aligned right column. */
+.card-provider-grid>.provider-option{border-top:1px solid var(--ui-border);padding:20px 0;column-gap:24px}
+.card-provider-grid>.provider-option button{margin:0;justify-self:end;min-width:140px}
+
+/* Wallet popover + dialog pick up the same surfaces. */
+#walletPanel{background:var(--ui-surface);border:1px solid var(--ui-border);border-radius:16px;box-shadow:0 24px 64px #0000003d}
+.wp-balance{background:linear-gradient(135deg,#18181b,#27272a);border:1px solid #3f3f46;border-radius:14px;color:#fafafa}
+.wp-balance .amount{color:#fafafa;font-variant-numeric:tabular-nums}
+.wp-balance .unit,.wp-balance .mint-url{color:#a1a1aa}
+.wp-tabs{border-bottom:1px solid var(--ui-border)}
+dialog{background:var(--ui-surface);color:var(--ui-text);border:1px solid var(--ui-border);border-radius:16px;padding:28px}
+dialog::backdrop{background:#09090bb3;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+footer{color:var(--ui-muted);padding:32px 0 0}
+::selection{background:color-mix(in srgb,var(--ui-ring) 35%,transparent);color:var(--ui-text)}
+
+@media(max-width:760px){
+ :root{--gutter:16px}
+ header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"brand wallet theme" "assist assist assist";gap:10px 8px;padding-block:10px}
+ .header-brand{grid-area:brand}.header-wallet{grid-area:wallet}header>#themePreference{grid-area:theme}
+ .header-center{grid-area:assist;justify-content:stretch}.header-center .btn-assistant{width:100%;justify-content:center}
+ .brand span{display:none}
+ main{padding-top:28px}
+ .steps{overflow-x:auto;scrollbar-width:none}
+ .steps a,[data-theme] main .steps a:not(.button){flex:1 0 auto;padding-inline:12px}
+ .glass{padding:24px}
+}
+@media(max-width:560px){
+ .glass{padding:20px 16px;border-radius:14px}
+ .flow-next{justify-content:stretch}.flow-next .primary{flex:1;min-width:0}
+ .card-provider-grid>.provider-option button{justify-self:stretch}
+ #walletChip .chip-label{display:none}
+}
+@media(prefers-reduced-transparency:reduce){header{background:var(--ui-bg);backdrop-filter:none;-webkit-backdrop-filter:none}body{background:var(--ui-bg)}}
+@media(forced-colors:active){.intro h1{color:CanvasText;background:none}.steps a[aria-current="step"]{outline:2px solid Highlight}}
+html[data-theme="dark"] main .steps a[aria-current="step"]{background:#27272a;box-shadow:0 0 0 1px #3f3f46}
+.wp-slide-btn,.wp-slide-btn:hover:not(:disabled){background:var(--btn-bg);border-color:var(--btn-bg);color:var(--btn-text)}
+.wp-slide-btn:hover:not(:disabled){background:var(--btn-hover);border-color:var(--btn-hover)}
