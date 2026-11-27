@@ -22,8 +22,8 @@ export function initWalletPopover(getCtx){
       dots.innerHTML=visible.map((_,i)=>`<div class="wp-dot${i===idx?' active':''}"></div>`).join('');
     }
   }
-  // back button goes to slide 1
-  $('wpSlidePrev')?.addEventListener('click',()=>showSlide('wpSlide1'));
+  // back: new/recover forms return to the choice slide; choice and unlock return to welcome
+  $('wpSlidePrev')?.addEventListener('click',()=>showSlide(['wpSlide2New','wpSlide2Recover'].includes(currentSlide)?'wpSlide1':'wpSlide0'));
   // welcome → slide 1 (new/recover choice)
   $('wpSlideStart')?.addEventListener('click',()=>showSlide('wpSlide1'));
   // unlock existing wallet from welcome
