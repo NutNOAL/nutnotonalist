@@ -182,6 +182,7 @@ body::after{width:min(50vw,560px);height:min(50vw,560px);right:-15vw;top:16vh;bo
 /* Separate, task-focused card selection tab. */
 .card-options{max-width:760px}.card-options>h1{margin:0 0 10px;font-size:28px;letter-spacing:-.5px}.card-options>.glass{margin:18px 0}.card-options h2{margin-bottom:10px}.card-options .back-link{margin-bottom:18px}
 .provider-option{padding:16px 0;border-top:1px solid var(--ui-border)}.provider-option:first-of-type{border-top:0;padding-top:0}.provider-option h3{margin:0 0 6px;font-size:16px}.provider-option .button{vertical-align:middle}
+.assistant-section{margin:18px 0;padding:16px;border:1px solid var(--ui-border);border-radius:10px}.assistant-section>h3{margin:0 0 12px}
 .assistant-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}.assistant-controls label{margin:0}.privacy-review>h3{margin-top:24px}.privacy-review>h3:first-of-type{margin-top:18px}
 .recipient-url-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}.recipient-url-row label{margin:18px 0 8px}.recipient-url-row button{margin:0 0 8px}.flow-next{display:flex;justify-content:flex-end;margin-top:28px}.flow-next button{margin-right:0}@media(max-width:560px){.recipient-url-row{grid-template-columns:1fr}.recipient-url-row button{width:100%;margin:0}.flow-next{margin-top:20px}.flow-next button{width:100%}}
 
