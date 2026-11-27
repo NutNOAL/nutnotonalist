@@ -513,3 +513,33 @@ footer{color:var(--ui-muted);padding:32px 0 0}
 html[data-theme="dark"] main .steps a[aria-current="step"]{background:#27272a;box-shadow:0 0 0 1px #3f3f46}
 .wp-slide-btn,.wp-slide-btn:hover:not(:disabled){background:var(--btn-bg);border-color:var(--btn-bg);color:var(--btn-text)}
 .wp-slide-btn:hover:not(:disabled){background:var(--btn-hover);border-color:var(--btn-hover)}
+
+/* Button clarity + alignment pass (both themes).
+   Secondary buttons get a visible tinted fill and an edge with ≥3:1 contrast against the card;
+   every button shares one height, centring and gap so rows line up. */
+:root{--btn2-bg:#f4f4f5;--btn2-hover:#e4e4e7;--btn2-edge:#8e8e98;--btn2-text:#09090b;--btn-off-bg:#f4f4f5;--btn-off-text:#52525b;--btn-off-edge:#a1a1aa}
+html[data-theme="dark"]{--btn2-bg:#1f1f23;--btn2-hover:#2c2c31;--btn2-edge:#6b6b75;--btn2-text:#fafafa;--btn-off-bg:#18181b;--btn-off-text:#a1a1aa;--btn-off-edge:#3f3f46}
+button:not(.wp-tab),.button{min-height:44px;padding:10px 18px;vertical-align:middle;text-align:center;line-height:1.25;font-size:14px;font-weight:550;border-radius:10px}
+button:not(.wp-tab):not(.primary):not(.wp-slide-btn):not(.chooseCardProvider.selected),.button:not(.primary){background:var(--btn2-bg);border:1px solid var(--btn2-edge);color:var(--btn2-text);box-shadow:none}
+button:not(.wp-tab):not(.primary):not(.wp-slide-btn):hover:not(:disabled),.button:not(.primary):hover{background:var(--btn2-hover);border-color:var(--btn2-text);color:var(--btn2-text)}
+button.primary,.button.primary,.wp-slide-btn{border:1px solid var(--btn-bg)}
+button:disabled,button:disabled:hover,button.primary:disabled{opacity:1;cursor:not-allowed;background:var(--btn-off-bg)!important;color:var(--btn-off-text)!important;border:1px dashed var(--btn-off-edge)!important;box-shadow:none}
+/* Header controls share one 36px line. */
+header #lock,header #lock:hover{min-height:36px;height:36px;padding:0 14px;border-radius:999px;font-size:13px}
+header .btn-assistant,header #walletChip,#themePreference{border-color:var(--btn2-edge)!important}
+/* Small icon buttons: square, centred, readable glyph. */
+.wp-close,.wp-close:hover,.wp-nav-btn,.wp-nav-btn:hover{display:inline-grid;place-items:center;width:40px;height:40px;min-height:40px;padding:0;margin:0;color:var(--ui-text)!important;font-size:18px;line-height:1}
+/* Wallet tabs: readable inactive labels in both themes. */
+.wp-tab,.wp-tabs button{color:var(--ui-muted)}
+.wp-tab:hover{color:var(--ui-text)}
+.wp-tab.active,.wp-tabs button.active{color:var(--ui-text);border-bottom-color:var(--ui-text)}
+/* Rows: equal heights and centred contents. */
+.flow-next,.wallet-actions,.assistant-controls,.wp-inline-row{align-items:center;gap:8px}
+.flow-next>button,.wallet-actions>button,.assistant-controls>*,.wp-inline-row>button{margin:0}
+.flow-next>.flow-back{margin-right:auto}
+.assistant-controls>label:has(input[type=checkbox]){display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border:1px solid var(--ui-border-strong);border-radius:10px}
+.assistant-controls>label input[type=checkbox]{margin:0}
+input,select{min-height:44px}
+.recipient-url-row{align-items:end}.recipient-url-row button{margin:0 0 8px;white-space:normal;max-width:320px}
+@media(max-width:560px){.recipient-url-row button{white-space:normal;margin:0}.flow-next{flex-wrap:wrap}.flow-next>.flow-back{margin-right:0;flex:1 1 100%}}
+@media(forced-colors:active){button,.button{border:1px solid ButtonText!important}button:disabled{color:GrayText!important;border-color:GrayText!important}}

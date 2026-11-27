@@ -89,11 +89,12 @@ export function initWalletPopover(getCtx){
   function wpStatus(msg){$('wpStatus').textContent=msg;}
 
   let reviewEpoch=0;
-  function invalidatePopReviews(){reviewEpoch++;popQuote=null;popOnchainQuote=null;$('wpReview').hidden=true;$('wpOnchainReview').hidden=true;}
+  function invalidatePopReviews(){reviewEpoch++;popQuote=null;popOnchainQuote=null;ecashReview=null;$('wpReview').hidden=true;$('wpOnchainReview').hidden=true;$('wpEcashConfirm').hidden=true;}
   function clearSensitive(){
     invalidatePopReviews();
     for(const id of ['wpPassword','wpPasswordRecover','wpPasswordUnlock','wpRestorePhrase','password','restorePhrase','bip39Passphrase','wpReceiveToken','wpBip39Passphrase']){if($(id))$(id).value='';}
     $('wpPhraseOut').textContent='';$('wpPhrasePanel').hidden=true;$('wpPhraseWarning').checked=false;
+    $('wpEcashToken').value='';$('wpEcashResult').hidden=true;
   }
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')clearSensitive();});
   $('lock')?.addEventListener('click',()=>{clearSensitive();closePop();});
@@ -110,6 +111,7 @@ export function initWalletPopover(getCtx){
     $('wpQuoteInfo').textContent='';$('wpReview').hidden=true;
     $('wpOnchainQuoteInfo').textContent='';$('wpOnchainReview').hidden=true;
     $('wpReceiveInfo').textContent='';$('wpReceiveClaim').hidden=true;
+    $('wpEcashInfo').textContent='';renderLastSent(state);
     if($('wpRecoveryTools'))$('wpRecoveryTools').hidden=!state?.seedRecovery;
     const invoice=state?.pending?.kind==='mint'?state.pending.quote?.request:'';
     $('wpFunding').hidden=!invoice;$('wpInvoiceOut').value=invoice||'';
@@ -199,7 +201,7 @@ export function initWalletPopover(getCtx){
   });
 
   // Send / pay invoice
-  let popQuote=null,popQuoteRevision,cardRecoveryContext;
+  let popQuote=null,popQuoteRevision,cardRecoveryContext,ecashReview=null;
   $('wpPayInvoice').addEventListener('input',()=>{invalidatePopReviews();popQuoteRevision=undefined;$('wpQuoteInfo').textContent='';});
   $('wpQuote').addEventListener('click',async()=>{
     const {state,wallet,total}=getCtx();
@@ -238,11 +240,12 @@ export function initWalletPopover(getCtx){
   let popOnchainQuote=null,onchainRevision;
   function clearOnchainQuote(){reviewEpoch++;popOnchainQuote=null;$('wpOnchainReview').hidden=true;$('wpOnchainQuoteInfo').textContent='';}
   function setSendMethod(method=$('wpSendMethod').value){
-    invalidatePopReviews();const onchain=method==='onchain';
-    $('wpSendMethod').value=onchain?'onchain':'lightning';
-    $('wpLightningSend').hidden=onchain;$('wpOnchainSend').hidden=!onchain;
-    if(onchain){popQuote=null;popQuoteRevision=undefined;$('wpReview').hidden=true;$('wpQuoteInfo').textContent='';}
-    else clearOnchainQuote();
+    invalidatePopReviews();if(!['lightning','onchain','ecash'].includes(method))method='lightning';
+    $('wpSendMethod').value=method;
+    $('wpLightningSend').hidden=method!=='lightning';$('wpOnchainSend').hidden=method!=='onchain';$('wpEcashSend').hidden=method!=='ecash';
+    if(method!=='lightning'){popQuote=null;popQuoteRevision=undefined;$('wpReview').hidden=true;$('wpQuoteInfo').textContent='';}
+    if(method!=='onchain')clearOnchainQuote();
+    if(method==='ecash')renderLastSent(getCtx().state);
   }
   $('wpSendMethod').addEventListener('change',()=>setSendMethod());
   $('wpOnchainAddress').addEventListener('input',clearOnchainQuote);
@@ -282,6 +285,39 @@ export function initWalletPopover(getCtx){
       if(epoch!==reviewEpoch||quoteRevision!==getCtx().paymentReviewVersion?.()||wallet!==getCtx().wallet)throw Error('Payment review changed. Request a fresh quote.');
       wpStatus('Sending Bitcoin payment…');const result=await wallet.payOnchain(quote,feeIndex);wpStatus(result);renderPop();}
     catch(e){wpStatus('Bitcoin payment did not complete. '+e.message);}
+  });
+
+  // Send ecash: review exact cost, then create a bearer token from the balance.
+  function renderLastSent(state){const token=state?.lastSent?.token||'';$('wpEcashToken').value=token;$('wpEcashResult').hidden=!token;}
+  $('wpEcashAmount').addEventListener('input',()=>{ecashReview=null;$('wpEcashConfirm').hidden=true;$('wpEcashInfo').textContent='';});
+  $('wpEcashReview').addEventListener('click',async()=>{
+    const {state,wallet,total}=getCtx();
+    if(!wallet){wpStatus('Unlock your wallet first.');return;}
+    try{
+      ecashReview=null;$('wpEcashConfirm').hidden=true;
+      const raw=$('wpEcashAmount').value,epoch=++reviewEpoch;
+      const {reviewEcashSend}=await import('./send-ecash.js');
+      const r=await reviewEcashSend(wallet,Number(raw));
+      if(epoch!==reviewEpoch||wallet!==getCtx().wallet||raw!==$('wpEcashAmount').value)throw Error('Review changed. Review again.');
+      ecashReview=r;
+      $('wpEcashInfo').textContent=`Token for ${r.amount} sats · recipient's claim fee covered: ${r.receiverFee} sats · mint swap fee: ${r.swapFee} sats · total from balance: ${r.cost} sats. Available: ${total(state.proofs)} sats.`;
+      $('wpEcashConfirm').hidden=false;wpStatus('');
+    }catch(e){wpStatus('Could not review: '+e.message);}
+  });
+  $('wpEcashCreate').addEventListener('click',async()=>{
+    const {wallet}=getCtx();
+    if(!wallet||!ecashReview){wpStatus('Review the token first.');return;}
+    const reviewed=ecashReview;ecashReview=null;$('wpEcashConfirm').hidden=true;
+    wpStatus('Creating ecash token…');
+    try{
+      const {sendEcash}=await import('./send-ecash.js');
+      const msg=await sendEcash(wallet,reviewed.amount,reviewed);
+      $('wpEcashAmount').value='';renderPop();wpStatus(msg);
+    }catch(e){wpStatus('Ecash token not created. '+e.message);renderPop();}
+  });
+  $('wpEcashCopy').addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText($('wpEcashToken').value);wpStatus('Token copied. Send it only to the recipient.');}
+    catch{$('wpEcashToken').select();wpStatus('Copy blocked by the browser: the token is selected, copy it manually.');}
   });
 
   $('wpCardNext')?.addEventListener('click',()=>getCtx().returnToCard?.());

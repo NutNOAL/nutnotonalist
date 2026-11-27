@@ -1,7 +1,7 @@
 import {KNOWLEDGE} from './knowledge.js';
 import {ask,diagnose} from './ollama.js';
 const el=id=>document.getElementById(id);
-const askButtons=['assistantAsk','assistantAskTopic'];
+const askButtons=['assistantAsk'];
 let pending;
 for(const entry of KNOWLEDGE){const option=document.createElement('option');option.value=entry.id;option.textContent=entry.topic+' · '+entry.id.replaceAll('-',' ');el('assistantTopic').append(option);}
 function clear(){pending?.abort();pending=undefined;el('assistantAnswer').textContent='';for(const id of askButtons)el(id).disabled=false;}
@@ -22,6 +22,5 @@ async function run(request){
  catch(error){if(pending===controller)el('assistantAnswer').textContent=error.message;}
  finally{if(pending===controller){pending=undefined;for(const id of askButtons)el(id).disabled=false;}}
 }
-el('assistantAskTopic').onclick=()=>run({id:el('assistantTopic').value});
 el('assistantAsk').onclick=()=>run({question:el('assistantQuestion').value});
 showSource();
