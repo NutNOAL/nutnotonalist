@@ -7,6 +7,7 @@ COPY index.html ./
 COPY public ./public
 COPY src ./src
 COPY scripts ./scripts
+COPY companion ./companion
 RUN pnpm run security:policy && pnpm run build
 
 FROM node:24.18.0-bookworm-slim AS runtime
