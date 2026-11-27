@@ -1,0 +1,182 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#eaf3f8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https: http://127.0.0.1:11435; img-src 'self' data:; object-src 'none'; worker-src 'self'; frame-src 'none'; base-uri 'none'; form-action 'none'"><link rel="manifest" href="/manifest.webmanifest"><title>NutNOAL – Nut Not on a List</title></head><body><div class="orb one"></div><div class="orb two"></div>
+<header><div class="header-brand"><a class="brand" href="#connection">NutNOAL <span>Nut Not on a List</span></a></div><div class="header-center"><a class="btn-assistant" href="#activity"><svg class="assistant-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v3M9 3h6"/><rect x="4" y="6" width="16" height="14" rx="4"/><path d="M1 11v4m22-4v4M8 11h.01M16 11h.01M9 16h6"/></svg><span>Cashu and privacy AI assistant</span></a></div><div class="header-wallet"><button id="walletChip" aria-haspopup="dialog" aria-controls="walletPopover"><img class="wallet-nut-icon" src="/cashu-icon.png" width="24" height="24" alt="" aria-hidden="true"><span class="chip-sats" id="chipSats">—</span><span class="chip-label">Cashu wallet</span></button><button id="lock">Lock</button></div></header>
+<a class="skip-link" href="#mainContent">Skip to donation flow</a><main id="mainContent"><section class="intro"><h1>Donate Privately</h1></section>
+<nav class="steps" aria-label="Donation navigation">
+<a href="#connection">1 · Connect</a><a href="#recipient">2 · Choose a cause</a><a href="#method">3 · Choose payment</a><a href="#card-options" id="cardOptionsStep" hidden>3a · Card options</a><a href="#payment" id="paymentStep" hidden>4 · Make card donation</a>
+</nav><div id="status" role="status" aria-live="polite"></div><div class="flow-layout"><div>
+<section class="glass" data-page="connection"><p class="eyebrow">STEP 01 · CONNECTION</p><h2>Connect your VPN.</h2>
+<label>Is your VPN on?<select id="vpn"><option value="">Choose your connection status</option><option value="on">Yes — I have turned it on</option><option value="off">Not yet — I’ll turn it on and return</option><option value="none">I need a VPN</option><option value="unsure">I’m not sure</option></select></label>
+<p id="vpnStatus" class="note">You confirm this. NutNOAL cannot verify it.</p>
+<details><summary>Privacy setup (optional)</summary><details><summary>Browser &amp; network</summary><ol class="instructions"><li>Use a separate Firefox profile for final checkout. Do not sign in or sync.</li><li>Enable your VPN kill switch and DNS-leak protection. NutNOAL cannot verify either.</li><li>Use Tor Browser for research only; payment providers may block it.</li><li>Keep browser changes minimal; unusual extensions/settings can make you distinctive.</li></ol><p class="note">Private/incognito windows do not stop online tracking or fingerprinting.</p></details>
+<div id="vpnHelp" hidden><h3>Get a VPN with Lightning</h3><p class="note">Choose a provider or enter your own. Confirm its current Lightning availability, price, eligibility and terms before paying.</p><label>VPN provider<select id="vpnProvider"><option value="">Choose a provider</option><option value="https://www.ivpn.net/pricing">IVPN — Lightning listed by provider</option><option value="https://mullvad.net/">Mullvad — Lightning listed by provider</option><option value="https://airvpn.org/">AirVPN — Bitcoin/Lightning listed by provider</option><option value="custom">Enter another provider</option></select></label><label>VPN provider checkout URL<input id="vpnURL" type="url" placeholder="https://your-vpn-provider.example"></label><button id="visitVPN">Open VPN checkout ↗</button><button id="payVPN">Pay VPN invoice</button><p class="note">Paste the provider’s Lightning invoice in Review &amp; pay. NutNOAL does not verify invoices, eligibility or subscription activation.</p></div>
+<details><summary>VPN location (optional)</summary><label>Optional location change<select id="location"><option value="skip">Keep my current VPN location</option><option value="change">I want to change it in my VPN app</option><option value="done">I changed it — confirmed by me</option></select></label><p id="locationNote" class="note">Optional separation step. It does not prove privacy or change eligibility.</p></details>
+<details><summary>Optional IP / country check</summary><p class="note">This contacts ipapi.co, which sees your IP. It does not prove your VPN is working.</p><button id="checkIP">Check IP / compare again</button><button id="clearIP">Clear readings</button><p id="ipResult" class="note" role="status">No IP check performed. VPN status unverified.</p></details></details><div class="flow-next"><button class="primary" id="connectionNext">Continue to recipient →</button></div></section>
+<section class="glass" data-page="recipient" hidden><a class="back-link" href="#connection">← Connection</a><p class="eyebrow">STEP 02 · RECIPIENT</p><h2>Where would you like to give?</h2><p>Paste the official donation link, then review its payment options directly.</p><div class="recipient-url-row"><label>Donation website<input id="recipient" type="url" placeholder="https://organization.org/donate"></label><button id="visit">Open donation page to check payment options ↗</button></div><p class="note">Opening a donation site can create cookies and fingerprint signals. For final checkout, use a fresh browser profile if that separation matters to you.</p><div class="flow-next"><button class="primary" id="recipientNext">Choose payment method →</button></div></section>
+<section class="glass" data-page="method" hidden><a class="back-link" href="#recipient">← Donation website</a><p class="eyebrow">STEP 03 · PAYMENT METHOD</p><h2>Choose how to pay.</h2><label>Which payment option did you find?<select id="method"><option value="unknown">Not checked yet</option><option value="lightning">Lightning (payment request)</option><option value="bitcoin">Bitcoin on-chain</option><option value="card">Card only</option></select></label><p id="methodNote" class="note">Check the donation site first.</p>
+<div id="cardRoute" hidden><p>Buy a prepaid card with Cashu · pay with it on the site.</p><p class="note"><strong>Not anonymous.</strong> This can hide your usual card number from the recipient; the provider, issuer, network and site may still identify or link you.</p><details class="card-privacy"><summary>Privacy details</summary><p><strong>Donation site:</strong> It sees the card transaction, time, amount and any billing details it requests.</p><p><strong>Provider / issuer:</strong> It may retain account, compliance, device, IP and payment records. No-ID does not mean anonymous.</p><p>VPN changes a visible IP only. It does not hide card, cookie or device records. No provider is privacy-verified by NutNOAL.</p></details><div class="task-card"><h3>Before you buy a card</h3><ol class="instructions"><li><strong>Eligible?</strong> Check your real residence and ID rules.</li><li><strong>Accepted?</strong> Confirm the site accepts this exact prepaid card.</li><li><strong>Fees?</strong> Check total cost, expiry, refund rules and Lightning invoices.</li></ol><p class="note">NutNOAL cannot verify acceptance, privacy or refunds.</p><label><input type="checkbox" id="cardEligible"> I checked all three with the provider and donation site.</label></div><p id="cardInvoiceState" class="pill">Provider payment: not confirmed here</p><div class="task-card" id="cardChoose"><p class="eyebrow">01 · CHOOSE A CARD</p><label>Card-provider checkout URL<input id="cardProviderUrl" type="url" placeholder="https://provider.example"></label><button id="cardProvider" class="primary">Open card provider ↗</button><button id="cardChosen">I have the provider’s invoice →</button><button id="cardAlreadyReceived">I already received my card →</button><p class="note">External provider. Verify its terms and the specific card yourself.</p></div><div class="task-card" id="cardBuy"><p class="eyebrow">02 · BUY WITH CASHU</p><p class="note">Return with the provider’s Lightning invoice. A fresh VPN confirmation is required immediately before payment.</p><button id="payCard">Buy prepaid card with Cashu</button><button id="cardBuyBack">← Choose a card</button></div><div class="task-card" id="cardReceive"><p class="eyebrow">03 · RECEIVE & DONATE</p><label><input type="checkbox" id="cardReceived"> I received a usable card from the provider.</label><p class="note">Don't enter card details here.</p><button id="returnRecipient">Card received · continue →</button><button id="cardReceiveBack">← Card purchase steps</button></div></div>
+<div class="flow-next"><button id="methodNext" class="primary">Choose a payment option above</button></div></section>
+<section class="glass" data-page="card-options" hidden><a class="back-link" href="#method">← Payment method</a><p class="eyebrow">STEP 03A · CARD OPTIONS</p><h2>Get a card, then donate.</h2><p id="cardPurchaseProgress" class="card-purchase-progress" role="status">Choose a card → Pay provider → Receive card → Donate</p><p class="note">A prepaid or virtual card can reduce exposure of your usual card number to the recipient. It is not anonymous: providers, issuers, networks, and the donation site may retain records.</p><label>Card route<select id="cardOptionRoute"><option value="">Choose a card route</option><option value="choose">Choose a card</option><option value="existing">I already have a card</option></select></label><section id="cardNewRoute" class="provider-option" hidden><h3>Choose a card</h3><p class="note">Official links, not endorsements. Availability, payment methods, verification, fees, refunds, and card acceptance can change.</p><div id="cardProviderChoices"><div class="card-provider-grid"><div class="provider-option"><h4>Bitrefill · US prepaid Visa / virtual Mastercard</h4><p class="note">Confirm current payment methods and product terms at checkout.</p><button class="chooseCardProvider" data-provider="https://www.bitrefill.com/us/en/gift-cards/payment-cards/">Choose Bitrefill</button><a class="button" href="https://www.bitrefill.com/us/en/gift-cards/payment-cards/" target="_blank" rel="noopener noreferrer">View official options ↗</a></div><div class="provider-option"><h4>The Bitcoin Company · US Visa virtual account</h4><p class="note">Confirm current payment methods and eligibility before use.</p><button class="chooseCardProvider" data-provider="https://app.thebitcoincompany.com/">Choose The Bitcoin Company</button><a class="button" href="https://app.thebitcoincompany.com/" target="_blank" rel="noopener noreferrer">View official options ↗</a></div><div class="provider-option"><h4>CoinCards · Prepaid Visa / gift cards · US, CA, EU</h4><p class="note">Lightning listed on official site. Confirm region, card type and acceptance.</p><button class="chooseCardProvider" data-provider="https://coincards.com/">Choose CoinCards</button><a class="button" href="https://coincards.com/" target="_blank" rel="noopener noreferrer">View official options ↗</a></div></div><div class="card-provider-checkout"><h3>Review your provider</h3><label>Provider checkout URL<input id="cardOptionUrl" type="url" inputmode="url" placeholder="https://provider.example"></label><label><input id="cardOptionChecks" type="checkbox"> I checked eligibility, fees, refund terms, and that the donation site accepts this card.</label><button id="cardOptionProvider" class="primary">Open provider checkout ↗</button><p class="note">If the provider gives you a Lightning invoice, return here. Do not enter card details in NutNOAL.</p><div class="flow-next"><button id="cardOptionInvoice">Pay provider invoice in Wallet →</button></div></div></div><section id="cardReceiptHandoff" class="card-receipt-handoff"><h3>Ready to donate?</h3><p id="cardReceiptHint" class="note">Once the provider delivers your card, confirm below. You can also continue if you paid outside NutNOAL.</p><label><input id="cardOptionReceivedChecks" type="checkbox"> I received my card and confirmed it is usable and accepted by the donation site.</label><div class="flow-next"><button id="cardOptionDonate" class="primary">Continue to donation →</button></div><button id="cardChangeProvider" hidden>Change card provider</button></section></section><section id="cardExistingRoute" class="provider-option" hidden><h3>I already have a card</h3><p class="note">Use this only for a usable prepaid or virtual card that the donation site accepts.</p><label><input id="cardOptionExistingChecks" type="checkbox"> I confirmed the card is usable, eligible, and accepted by the donation site.</label><div class="flow-next"><button id="cardOptionExisting" class="primary">Continue with this card →</button></div></section><p id="cardOptionsStatus" class="note" role="status"></p></section>
+<section class="wallet-shell" data-page="wallet" hidden aria-hidden="true"><!-- Wallet UI lives only in the upper-right popover. This hidden shell preserves safe wallet handlers. --><input id="password"><input id="mint"><textarea id="restorePhrase"></textarea><input id="bip39Passphrase"><input id="seedFile" type="file"><input id="restore" type="file"><button id="unlock"></button><button id="backup"></button><button id="check"></button><button id="fund"></button><button id="copy"></button><button id="receiveReview"></button><button id="receiveClaim"></button><button id="onchainCreate"></button><button id="onchainClaim"></button><button id="verifyBalance"></button><button id="enableSeed"></button><button id="showPhrase"></button><button id="hidePhrase"></button><button id="saveSeed"></button><button id="scanSeed"></button><button id="stopRecovery"></button><button id="backupGuide"></button><button id="walletNext"></button><input id="amount" value="1000"><textarea id="invoiceOut"></textarea><a id="walletLink"></a><textarea id="receiveToken"></textarea><p id="receiveInfo"></p><textarea id="onchainAddress"></textarea><p id="onchainTerms"></p><p id="mintLabel"></p><textarea id="phraseOut"></textarea><input id="seedWarning" type="checkbox"><input id="recoveryBackedUp" type="checkbox"><div id="setup"></div><div id="controls"></div><div id="funding"></div><div id="phrasePanel"></div><div id="recoveryTools"></div><p id="walletReturnHint"></p><span id="balance"></span></section>
+<section class="glass" data-page="payment" hidden><a class="back-link" href="#method">← Payment options</a><p class="eyebrow">STEP 04 · CARD CHECKOUT</p><h2>Make card donation.</h2><div id="cardCheckout" hidden><h3>Finish your donation</h3><ol class="instructions"><li>Check or change your VPN location · confirm below.</li><li>Open the donation checkout below.</li><li>Pay with your card · check the receipt.</li></ol><p id="cardReceivedState" class="pill">Card: not confirmed received</p><p class="note">Your card is ready (confirmed by you). Finish the donation on the recipient’s site; prepaid-card acceptance is not guaranteed.</p><p id="cardDonationDestination" class="note"></p><button id="cardCheckoutOpen" class="primary">Check or change VPN & open checkout ↗</button><p id="donationState" role="status">Not complete · finish on the donation site.</p><div id="receiptStep" hidden><h3>Donation receipt?</h3><button id="receiptYes">Yes · I checked my receipt</button><button id="receiptNotYet">Not yet</button><button id="receiptProblem">Something went wrong</button><p class="note">Self-confirmed. Don't paste receipt or card details here.</p></div><details><summary>Card declined or payment uncertain?</summary><p class="note">Check the site's receipt. If declined: check balance, country and card acceptance. Don't auto-retry.</p></details><a href="#card-options">Back to card options</a></div><div id="invoiceReview"><ol class="instructions"><li>Paste the recipient’s or provider’s invoice.</li><li>Review the amount and fees.</li><li>Confirm once.</li></ol><details><summary>Change payment purpose</summary><label>Payment purpose<select id="purpose"><option value="donation">Donation</option><option value="vpn">VPN subscription</option><option value="card">Prepaid-card purchase</option></select></label></details><p id="paymentContext" class="note"></p><p class="note">Donation/card: VPN required. Reconfirm after returning.</p><label>Lightning invoice (with amount)<textarea id="payInvoice" placeholder="lnbc…" spellcheck="false"></textarea></label><button id="quote" class="primary">Review payment & fees</button><div id="review" hidden><p id="quoteInfo"></p><p class="note">Verify the invoice’s source. A website URL does not prove who receives it.</p><button id="pay" class="primary">Confirm Lightning payment</button></div><p class="note">Pending payment? Check Activity before retrying. Failed-payment recovery may reissue tokens and charge the mint’s swap fee.</p><button id="backToWallet">Add funds</button><button id="paymentReturn">Return to donation site ↗</button></div></section>
+<section class="glass" data-page="activity" hidden><p class="eyebrow">AI ASSISTANT</p><h2>Cashu and privacy AI assistant</h2><div class="assistant-controls"><label><input type="checkbox" id="assistantEnabled"> Enable VPS assistant for this tab</label><button id="assistantTest">Test VPS assistant</button></div><p id="assistantTestStatus" class="note" role="status"></p><p class="note">Uses the VPS-local model. Sends your selected topic or question to the VPS-local model. Wallet data is not attached.</p><label>Question<select id="assistantTopic"></select></label><label id="assistantQuestionField" hidden>Your question<textarea id="assistantQuestion" maxlength="1000" placeholder="Ask about Cashu or privacy…" aria-describedby="assistantQuestionHelp"></textarea><span id="assistantQuestionHelp" class="note">Do not include passwords, recovery phrases, tokens or card details.</span></label><p id="assistantSource" class="note"></p><button id="assistantAsk">Ask assistant</button><button id="assistantCancel">Cancel / clear answer</button><p id="assistantAnswer" role="status"></p><p class="note">Not verified advice · no payment controls · no cloud fallback.</p><p class="note">Wallet setup, unlock, backup, and pending checks are only in the upper-right wallet panel.</p></section>
+</div><aside class="glass summary"><p class="eyebrow">YOUR JOURNEY</p><h2>At a glance</h2><p id="summaryConnection">Connection: not confirmed</p><p id="summaryRecipient">Recipient: not selected</p><p id="summaryMethod">Route: not selected</p><p id="summaryBalance">Wallet: locked</p><p class="note">No account · no analytics · encrypted locally.</p><p class="note">Prototype · Live payments have not been verified. Cashu’s chosen mint holds the bitcoin backing your ecash.</p></aside></div>
+<footer>No guaranteed anonymity.</footer></main>
+
+<!-- cashu.me-style wallet popover -->
+<div id="walletPopover" role="dialog" aria-modal="true" aria-labelledby="wpTitle">
+ <div id="walletBackdrop"></div>
+ <div id="walletPanel">
+  <div class="wp-drag" aria-hidden="true"></div>
+  <div class="wp-header">
+   <h2 id="wpTitle">Cashu wallet</h2>
+   <button class="wp-close" id="wpClose" aria-label="Close wallet">✕</button>
+  </div>
+  <div class="wp-balance">
+   <div class="amount" id="wpAmount">—</div>
+   <span class="unit">sats available</span>
+   <div class="mint-url" id="wpMint"></div>
+  </div>
+  <div class="wp-tabs" role="tablist">
+   <button class="wp-tab active" role="tab" data-tab="receive" id="wpTabReceive">Receive</button>
+   <button class="wp-tab" role="tab" data-tab="send" id="wpTabSend">Send</button>
+   <button class="wp-tab" role="tab" data-tab="fund" id="wpTabFund">Add funds</button>
+   <button class="wp-tab" role="tab" data-tab="backup" id="wpTabBackup">Backup</button>
+  </div>
+  <div class="wp-body" id="wpBody">
+
+   <!-- cashu.me-style slide onboarding (shown when locked) -->
+   <div data-panel="setup" id="wpSetup">
+    <!-- Slide 0: Welcome -->
+    <div class="wp-slide" id="wpSlide0">
+     <div class="wp-slide-icon" aria-hidden="true">◈</div>
+     <h3>Welcome to NutNOAL</h3>
+     <p>Private bitcoin donations using Cashu ecash.</p>
+     <button id="wpSlideStart" class="primary wp-slide-btn">Get started</button>
+     <p class="note wp-existing-hint" id="wpExistingHint" hidden>Already have a wallet? <button id="wpGoUnlock" style="display:inline;padding:4px 10px;font-size:13px">Unlock</button></p>
+    </div>
+    <!-- Slide 1: New or Recover -->
+    <div class="wp-slide" id="wpSlide1" hidden>
+     <h3>Set up your wallet</h3>
+     <div class="wp-choice-row">
+      <button id="wpChooseNew" class="wp-choice-btn primary">
+       <span class="wp-choice-icon">⭐</span>
+       <span>New wallet</span>
+      </button>
+      <button id="wpChooseRecover" class="wp-choice-btn">
+       <span class="wp-choice-icon">🔄</span>
+       <span>Recover</span>
+      </button>
+     </div>
+    </div>
+    <!-- Slide 2a: New — mint + password -->
+    <div class="wp-slide" id="wpSlide2New" hidden>
+     <h3>Choose your mint</h3>
+     <p class="note">A mint holds the bitcoin. Use one you trust.</p>
+     <label>Mint URL<input id="wpMintUrl" type="url" placeholder="https://your-mint.example" autocomplete="off"></label>
+     <label>Wallet password<input id="wpPassword" type="password" autocomplete="new-password" placeholder="12+ characters"></label>
+     <p class="note">Encrypts this device. It is not your recovery phrase.</p>
+     <button id="wpUnlock" class="primary wp-slide-btn">Create wallet</button>
+     <p id="wpSetupStatus" class="wp-status"></p>
+    </div>
+    <!-- Slide 2b: Recover — phrase + mint + password -->
+    <div class="wp-slide" id="wpSlide2Recover" hidden>
+     <h3>Restore from phrase</h3>
+     <label>12-word recovery phrase<textarea id="wpRestorePhrase" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="word1 word2 … word12" rows="3"></textarea></label>
+     <label>Original BIP39 passphrase (optional)<input id="wpBip39Passphrase" type="password" autocomplete="off"></label><p class="note">Only enter this if your original phrase used one. Use the original mint URL. Importing a phrase prepares recovery; scanning recovers available tokens.</p><label>Mint URL<input id="wpMintUrlRecover" type="url" placeholder="https://your-mint.example" autocomplete="off"></label>
+     <label>New wallet password<input id="wpPasswordRecover" type="password" autocomplete="new-password" placeholder="12+ characters"></label>
+     <p class="note">Encrypts this device. It is not your recovery phrase.</p>
+     <button id="wpRestoreBtn" class="primary wp-slide-btn">Restore wallet</button>
+     <p id="wpRecoverStatus" class="wp-status"></p>
+    </div>
+    <!-- Slide 3: Unlock existing -->
+    <div class="wp-slide" id="wpSlide3Unlock" hidden>
+     <h3>Welcome back</h3>
+     <p class="note">Unlock the encrypted wallet on this device.</p>
+     <label>Password<input id="wpPasswordUnlock" type="password" autocomplete="current-password" placeholder="Your wallet password"></label>
+     <button id="wpUnlockExisting" class="primary wp-slide-btn">Unlock wallet</button>
+     <p id="wpUnlockStatus" class="wp-status"></p>
+    </div>
+    <div class="wp-slide-nav" id="wpSlideNav">
+     <button id="wpSlidePrev" class="wp-nav-btn" hidden>←</button>
+     <div id="wpSlideDots"></div>
+    </div>
+   </div>
+
+   <!-- Receive Cashu -->
+   <div data-panel="receive">
+    <p class="note">Same mint only · paste privately.</p>
+    <label>Cashu token<textarea id="wpReceiveToken" maxlength="100000" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="cashuB…"></textarea></label>
+    <button id="wpReceiveReview" class="primary">Review token</button>
+    <p id="wpReceiveInfo" class="wp-status"></p>
+    <button id="wpReceiveClaim" hidden class="primary">Claim Cashu</button>
+   </div>
+
+   <!-- Send -->
+   <div data-panel="send" hidden>
+    <label>Payment type<select id="wpSendMethod"><option value="lightning">Lightning invoice</option><option value="onchain">Bitcoin address</option></select></label>
+    <div id="wpLightningSend">
+     <p class="note">Paste the Lightning invoice · review before confirming.</p>
+     <label>Lightning invoice<textarea id="wpPayInvoice" rows="6" placeholder="Paste the full Lightning invoice here (lnbc…)" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+     <button id="wpQuote" class="primary">Review payment &amp; fees</button>
+     <div id="wpReview" hidden>
+      <p id="wpQuoteInfo" class="wp-status"></p>
+      <p class="note">Verify the invoice's source. Opening a website URL does not prove who receives the payment.</p>
+      <button id="wpPay" class="primary">Confirm payment</button>
+     </div>
+    </div>
+    <div id="wpOnchainSend" hidden>
+     <p class="note">Available only when this mint advertises NUT-30 on-chain sends. The mint pays the Bitcoin transaction and sets the fee and confirmation estimate.</p>
+     <label>Bitcoin address<input id="wpOnchainAddress" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="bc1…"></label>
+     <label>Amount · sats<input id="wpOnchainAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="1000"></label>
+     <button id="wpOnchainQuote" class="primary">Get on-chain quote</button>
+     <div id="wpOnchainReview" hidden>
+      <p id="wpOnchainQuoteInfo" class="wp-status"></p>
+      <label id="wpOnchainFeeLabel">Fee option<select id="wpOnchainFee"></select></label>
+      <button id="wpOnchainPay" class="primary">Confirm Bitcoin payment</button>
+     </div>
+    </div>
+    <p class="note">Payment pending? Check its status before retrying. Funds stay reserved until resolved.</p>
+    <button id="wpCheckPayment">Check pending payment</button>
+   </div>
+
+   <!-- Fund via Lightning -->
+   <div data-panel="fund" hidden>
+    <p class="note">Create an invoice, then pay it from another wallet.</p>
+    <div class="wp-inline-row">
+     <label>Amount · sats<input id="wpAmount2" type="number" min="1" max="100000" value="1000"></label>
+     <button id="wpFund">Create invoice</button>
+    </div>
+    <div id="wpFunding" hidden>
+     <label>Invoice<textarea id="wpInvoiceOut" rows="7" readonly aria-label="Funding invoice" spellcheck="false"></textarea></label>
+     <button id="wpCopy">Copy invoice</button>
+     <a id="wpWalletLink" class="button">Open external wallet</a>
+     <button id="wpCheck">Check payment</button>
+    </div>
+    <p class="note">Save a backup after funding.</p>
+   </div>
+
+   <!-- Backup -->
+   <div data-panel="backup" hidden>
+    <p class="note">Save after each payment. Keep file and password separate.</p>
+    <button id="wpBackup" class="primary">Save encrypted backup</button>
+    <details style="margin-top:16px">
+     <summary>Show recovery phrase</summary>
+     <p class="note">Write these 12 words and mint URL offline. Anyone with them can recover your funds.</p>
+     <label><input type="checkbox" id="wpPhraseWarning"> I will store these privately.</label>
+     <button id="wpShowPhrase">Reveal phrase</button>
+     <div id="wpPhrasePanel" hidden><p id="wpPhraseOut" class="wp-phrase" aria-label="Recovery phrase"></p><button id="wpHidePhrase">Hide phrase</button></div>
+    </details>
+    <div id="wpRecoveryTools" hidden>
+     <h3>Recover balance</h3>
+     <p class="note">Keep the original recovery phrase. Save this new wallet's phrase and encrypted backup before scanning. Stop using the old wallet. Recovery scans the original mint; an empty batch does not prove recovery is complete.</p>
+     <label><input id="wpRecoveryBackedUp" type="checkbox"> I kept the original recovery secret and saved the new phrase and encrypted backup.</label>
+     <button id="wpScanRecovery">Scan / resume recovery</button>
+     <button id="wpPauseRecovery">Pause recovery</button>
+    </div>
+    <p class="note" style="margin-top:18px">Need to restore another wallet? <button id="wpRestoreWallet" style="display:inline;padding:4px 10px;font-size:13px">Restore wallet</button></p>
+   </div>
+
+  </div>
+  <p id="wpStatus" class="wp-status" style="margin:0 24px 16px"></p><div class="wallet-card-next" id="wpCardNextArea" hidden><p class="note">Buying the card is separate from your donation.</p><button id="wpCardNext" class="primary">Back to card purchase</button></div>
+ </div>
+</div><script type="module" src="/src/app.js"></script><dialog id="connectionCheckpoint" aria-labelledby="checkpointTitle" aria-describedby="checkpointCopy"><p class="eyebrow">CONNECTION CHECKPOINT</p><h2 id="checkpointTitle"></h2><p id="checkpointCopy" data-copy></p><p class="note">Self-confirmed. Doesn't affect card eligibility.</p><button data-cancel>Not ready</button><button data-continue class="primary">VPN on · location ready</button></dialog></body></html>

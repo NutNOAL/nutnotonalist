@@ -1,0 +1,15 @@
+**
+!Dockerfile
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!.npmrc
+!index.html
+!public/
+!public/**
+!src/
+!src/**
+!scripts/
+!scripts/**
+!companion/
+!companion/nutnoal-companion.mjs

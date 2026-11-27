@@ -1,0 +1,50 @@
+import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import fs from 'node:fs';
+import {requireConnection} from '../src/connection.js';
+import {checkpoint} from '../src/checkpoint.js';
+test('card checkout requires receipt, cancels safely, and never claims donation success',async()=>{
+ const elements=new Map();const get=id=>{if(!elements.has(id))elements.set(id,{value:({vpn:'on',location:'skip',purpose:'card',method:'card',recipient:'https://example.org/donate'})[id]||'',hidden:true,checked:id==='cardEligible',textContent:'',addEventListener(){}});return elements.get(id);};
+ let allow=false,opened=0,lastCheckpoint;
+ const listeners={};const context=vm.createContext({requireConnection,checkpoint:async(...args)=>{lastCheckpoint=args;if(!allow)throw Error('Paused');get('vpn').value='';get('location').value='change';},httpsURL:x=>x,initWalletPopover:()=>{},document:{getElementById:get,querySelectorAll:()=>[],addEventListener(){}},window:{addEventListener(type,fn){listeners[type]=fn;},open(){opened++;return {focus(){}};}},navigator:{},location:{hash:'#method',origin:'https://nutnoal.example'},MutationObserver:class{observe(){}},total:()=>0});
+ vm.runInContext(fs.readFileSync('src/app.js','utf8').replace(/^import .*;\n/gm,''),context);
+ await get('receiptYes').onclick();assert.match(get('status').textContent,/Open the donation checkout/);
+ await get('cardChosen').onclick();assert.equal(get('cardBuy').hidden,false);assert.equal(get('cardChoose').hidden,true);
+ await get('cardBuyBack').onclick();assert.equal(get('cardChoose').hidden,false);
+ assert.equal(get('cardChoose').hidden,false);assert.equal(get('cardBuy').hidden,true);assert.equal(get('cardReceive').hidden,true);
+ await get('returnRecipient').onclick();assert.match(get('status').textContent,/card arrived/);assert.equal(opened,0);
+ get('cardReceived').checked=true;await get('returnRecipient').onclick();assert.equal(context.location.hash,'payment');assert.equal(get('invoiceReview').hidden,true);
+ await get('cardCheckoutOpen').onclick();assert.equal(opened,0);
+ get('vpn').value='';get('location').value='change';
+ allow=true;await get('cardCheckoutOpen').onclick();assert.equal(opened,1);assert.equal(get('vpn').value,'on');assert.equal(get('location').value,'done');assert.equal(lastCheckpoint[3],'VPN on · continue');assert.match(lastCheckpoint[2],/location change is optional/i);assert.match(get('donationState').textContent,/not verified/);
+ await get('receiptYes').onclick();assert.match(get('donationState').textContent,/confirmed by you, not independently verified/);
+ await get('receiptProblem').onclick();assert.match(get('donationState').textContent,/unresolved/);
+ get('vpn').value='';await get('cardProvider').onclick();assert.equal(opened,2);assert.equal(get('vpn').value,'on');
+ get('method').value='card';get('method').onchange();assert.equal(get('cardRoute').hidden,true);assert.equal(get('cardOptionsStep').hidden,false);assert.equal(context.location.hash,'card-options');assert.equal(opened,2);
+ listeners.message({origin:'https://nutnoal.example',data:{type:'nutnoal-card-option',kind:'provider',eligible:true,url:'https://provider.example'}});assert.equal(get('cardProviderUrl').value,'https://provider.example');assert.equal(get('cardEligible').checked,true);
+});
+test('styled checkpoint supports cancel, continue and focus restoration',async()=>{
+ const previous=globalThis.document;let focused=0,closed=0;globalThis.document={activeElement:{focus(){focused++;}}};
+ const nodes=new Map();const dialog={querySelector(s){if(!nodes.has(s))nodes.set(s,{focus(){}});return nodes.get(s);},showModal(){},close(){closed++;},addEventListener(){},removeEventListener(){}};
+ try{const rejected=checkpoint(dialog,'Card','Check connection');nodes.get('[data-cancel]').onclick();await assert.rejects(rejected,/Paused/);const accepted=checkpoint(dialog,'Donation','Check again');nodes.get('[data-continue]').onclick();await accepted;assert.equal(closed,2);assert.equal(focused,2);}finally{globalThis.document=previous;}
+});
+test('provider payment hands back to card receipt, never claims receipt or donation',async()=>{
+ const elements=new Map();const get=id=>{if(!elements.has(id))elements.set(id,{value:({method:'card',purpose:'card',cardOptionRoute:'choose',cardOptionUrl:'https://provider.example',recipient:'https://cause.example'})[id]||'',hidden:true,checked:false,textContent:'',disabled:false,addEventListener(){}});return elements.get(id);};
+ let walletCtx,closed=0;
+ const context=vm.createContext({initWalletPopover:fn=>{walletCtx=fn;return {closePop(){closed++;}};},httpsURL:x=>x,document:{getElementById:get,querySelectorAll:()=>[],addEventListener(){}},window:{addEventListener(){}},navigator:{},location:{hash:'#card-options'},MutationObserver:class{observe(){}},total:()=>0});
+ vm.runInContext(fs.readFileSync('src/app.js','utf8').replace(/^import .*;\n/gm,''),context);
+ get('cardOptionChecks').checked=true;
+ walletCtx().paymentComplete({purpose:'card',cardRevision:walletCtx().cardFlowRevision(),result:'Payment unresolved'});
+ assert.equal(get('cardProviderChoices').hidden,false);
+ walletCtx().paymentComplete({purpose:'card',cardRevision:walletCtx().cardFlowRevision(),result:'Lightning payment confirmed by mint'});
+ assert.equal(context.location.hash,'card-options');assert.equal(get('cardProviderChoices').hidden,true);
+ assert.equal(get('cardReceived').checked,false);assert.equal(get('cardOptionDonate').disabled,true);
+ walletCtx().returnToCard();assert.equal(closed,1);assert.equal(context.location.hash,'card-options');
+ await get('cardOptionDonate').onclick();assert.equal(context.location.hash,'card-options');
+ get('cardOptionReceivedChecks').checked=true;
+ await get('cardOptionDonate').onclick();
+ assert.equal(context.location.hash,'payment');assert.equal(get('cardReceived').checked,true);assert.equal(get('receiptStep').hidden,true);
+ await get('cardChangeProvider').onclick();
+ assert.equal(get('cardProviderChoices').hidden,false);assert.equal(get('cardReceived').checked,false);
+ assert.equal(get('cardOptionReceivedChecks').checked,false);
+ walletCtx().paymentComplete({purpose:'card',cardRevision:0,result:'Lightning payment confirmed by mint'});
+ assert.equal(get('cardProviderChoices').hidden,false);
+});

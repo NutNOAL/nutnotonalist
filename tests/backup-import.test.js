@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {installBackup} from '../src/backup-import.js';
+const base=()=>({store:'vault',password:'fixture',file:{size:5,text:async()=> 'data'},validate:async()=>{},locks:{request:async(name,opts,fn)=>fn({})}});
+test('backup import refuses active wallet lease',async()=>{let wrote=false;await assert.rejects(installBackup({...base(),locks:{request:async(n,o,fn)=>fn(null)},storage:{setItem(){wrote=true;}}}),/another tab/);assert.equal(wrote,false);});
+test('backup import rechecks storage after async validation',async()=>{let value=null;const storage={getItem:()=>value,setItem:(k,v)=>value=v};await assert.rejects(installBackup({...base(),storage,validate:async()=>{value='concurrent-wallet';}}),/nothing overwritten/);assert.equal(value,'concurrent-wallet');});
+test('validated backup installs only into empty storage',async()=>{let value=null;await installBackup({...base(),storage:{getItem:()=>value,setItem:(k,v)=>value=v}});assert.equal(value,'data');});

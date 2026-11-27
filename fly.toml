@@ -1,9 +1,9 @@
-# fly.toml app configuration file generated for nutnoal-git-sunlit-meadow-3790 on 2026-11-27T16:06:32Z
+# fly.toml app configuration file generated for nutnoal-git-red-waterfall-9251 on 2026-11-27T17:03:20Z
 #
 # See https://docs.fly.io/reference/configuration for information about how to use this file.
 #
 
-app = 'nutnoal-git-sunlit-meadow-3790'
+app = 'nutnoal-git-red-waterfall-9251'
 primary_region = 'ewr'
 
 [http_service]
@@ -18,3 +18,20 @@ primary_region = 'ewr'
   memory = '1gb'
   cpu_kind = 'shared'
   cpus = 1
+
+[build]
+  dockerfile = "Dockerfile"
+  ignorefile = ".dockerignore"
+  build-target = "runtime"
+
+[env]
+  NODE_ENV = "production"
+  HOST = "0.0.0.0"
+  PORT = "8080"
+
+[[http_service.checks]]
+  grace_period = "10s"
+  interval = "30s"
+  method = "GET"
+  timeout = "5s"
+  path = "/healthz"
