@@ -396,3 +396,8 @@ main{max-width:1040px;padding:36px 24px 48px}
 #walletChip .wallet-nut-icon{flex:0 0 24px;display:block;border-radius:50%}
 
 #wpPayInvoice{min-height:176px;line-height:1.5;overflow-wrap:anywhere;word-break:break-all;resize:vertical}
+
+/* Theme is a global utility, separate from wallet actions. */
+header{position:relative;padding-right:max(84px,calc((100vw - 1080px)/2 + 60px))}
+header>#themePreference{position:absolute;right:max(20px,calc((100vw - 1080px)/2));top:16px}
+@media(max-width:760px){header{padding-top:68px;padding-right:16px}header>#themePreference{right:16px;top:12px}}

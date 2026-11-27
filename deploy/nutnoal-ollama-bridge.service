@@ -1,0 +1,20 @@
+[Unit]
+Description=NutNOAL authenticated Ollama bridge
+After=network.target ollama.service
+
+[Service]
+User=nutnoal
+Group=nutnoal
+WorkingDirectory=/opt/nutnoal
+Environment=NUTNOAL_OLLAMA_TOKEN_FILE=/run/credentials/nutnoal-ollama-bridge.service/bridge-token
+LoadCredential=bridge-token:/etc/nutnoal/bridge-token
+ExecStart=/usr/bin/node /opt/nutnoal/scripts/start-ollama-bridge.js
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

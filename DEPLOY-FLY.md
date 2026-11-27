@@ -1,54 +1,48 @@
 # Deploy NutNOAL to Fly.io
 
-Run from this repository after installing and signing into the Fly CLI:
+The default image runs **NutNOAL + Ollama on one machine**.
 
-```sh
-fly auth login
-fly launch --no-deploy
-fly deploy --ha=false
-fly status
-fly open
-```
+## First deployment
 
-Keep the supplied Dockerfile and fly.toml settings. During launch choose your
-organization, region and a globally unique app name (NutNOAL may be taken).
-No database or volume is required for the web app. The configuration starts a
-small web machine and allows it to stop when idle; first requests can be slower.
-`--ha=false` avoids creating a redundant second machine on the first deployment.
-Subsequent updates: pull the intended Git commit and run `fly deploy`.
-GitHub pushes alone do not deploy until a deployment workflow is configured.
+1. Install Fly CLI and run `fly auth login`.
+2. Confirm the existing app name, region and exact HTTPS `PUBLIC_ORIGIN` in `fly.toml`.
+3. Check `fly volumes list`. If needed, create the model volume in the same region:
+   `fly volumes create ollama_models --region ewr --size 10`.
+4. Run `fly deploy --ha=false`, then `fly status` and `fly logs`.
 
-## What is included
+For a new Fly app, create it first and update both the app name and public origin.
+Updates use `fly deploy`; Git pushes do not deploy automatically.
 
-Multi-stage build, frozen pnpm lockfile, disabled dependency install scripts,
-non-root runtime, `npm start`, configurable HOST/PORT and `/healthz`.
-Fly handles public HTTPS and forwards to `0.0.0.0:8080`.
-Only `dist/` is served; repository files and environment variables are not public.
+## Runtime
 
-## Ollama is separate
+- 2 shared CPUs, 8 GB RAM, persistent 10 GB model volume.
+- Always on by default; compute costs continue while idle.
+- Node serves HTTPS through Fly on internal port 8080; Ollama stays on loopback.
+- Startup downloads the model if missing. `/healthz` checks the web app, not model readiness.
+- Use **Test VPS assistant** after model initialization. See [Ollama setup](OLLAMA-SETUP.md).
+- One machine/volume has no redundancy; deployment or host failure can interrupt service.
 
-This image does **not** install Ollama or model weights. The assistant currently
-expects `llama3.2:3b` at `127.0.0.1:11434`; on Fly that means the Fly machine,
-not your existing VPS. The web app can deploy, but the assistant will report
-unavailable until a separate secure assistant connection is implemented.
-The 256 MB machine is for the web app only, not model inference.
-Do not expose the raw Ollama port publicly. A VPS connection needs an
-authenticated HTTPS bridge and server-side credentials, or private networking.
-Do not put credentials in this repository or frontend build.
-
-## Wallet origin
-
-Existing browser wallets do not move automatically to a new domain. Save the
-encrypted backup before changing origins; use the app's restore process on the
-new HTTPS origin. Do not clear the old browser storage until recovery is verified.
+The startup entrypoint prepares the volume directory as root, then drops privileges.
+The supervisor handles service failure and termination. Do not add separate Fly
+process groups for Node and Ollama: they would run on different machines.
 
 ## Local container check
 
 ```sh
 docker build -t nutnoal .
-docker run --rm -p 127.0.0.1:8080:8080 nutnoal
-# In another terminal:
-curl --fail http://127.0.0.1:8080/healthz
+docker run --rm -e PUBLIC_ORIGIN=https://localhost -p 127.0.0.1:8080:8080 -v nutnoal-models:/data nutnoal
 ```
 
-Reference: https://fly.io/docs/reference/configuration/
+This downloads model weights and requires sufficient RAM/disk. Check
+`http://127.0.0.1:8080/healthz`; browser assistant requests need a matching HTTPS
+origin in production. A real Docker build and live Fly deployment remain unverified.
+
+## Wallet and security
+
+Wallets stay in browser storage, not on the model volume. Save an encrypted backup
+before changing domains. See [security notes](SECURITY.md). API limits are per
+process; use shared/perimeter controls before scaling to multiple machines.
+
+References: [Fly volumes](https://docs.fly.io/volumes/overview),
+[Fly configuration](https://docs.fly.io/reference/configuration/),
+[Ollama CPU support](https://docs.ollama.com/docker).

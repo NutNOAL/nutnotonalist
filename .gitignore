@@ -2,3 +2,21 @@ node_modules/
 dist/
 *.local
 .env*
+# Git metadata copied into the project root is not application source.
+/HEAD
+/config
+/description
+/packed-refs
+/hooks/
+/info/
+/objects/
+/refs/
+/logs/
+# Local credentials and wallet exports
+/secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+NutNOAL-*backup*.json
+*seed-backup*.json

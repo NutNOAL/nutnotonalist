@@ -11,7 +11,9 @@ const imports={};
 await fs.rm('dist',{recursive:true,force:true});
 await fs.mkdir('dist',{recursive:true});
 await fs.cp('public','dist',{recursive:true});
-await fs.cp('src','dist/src',{recursive:true});
+// Server-only modules must never become browser-served assets.
+const serverOnly=new Set(['assistant-server.js','http-server.js','server-security.js','ollama-transport.js','ollama-bridge.js']);
+await fs.cp('src','dist/src',{recursive:true,filter:source=>!serverOnly.has(path.basename(source))});
 for(const name of names){
  const entry=name==='@cashu/cashu-ts'?sdk:(name==='@scure/bip39'?require:sdkRequire).resolve(name+({'@noble/curves':'/secp256k1.js','@noble/hashes':'/sha2.js'}[name]||''));
  let root=path.dirname(entry);

@@ -6,6 +6,7 @@ import {execFileSync} from 'node:child_process';
 test('static build links the complete native module graph and pins import-map CSP',async()=>{
  execFileSync(process.execPath,['scripts/build.js']);
  const html=await fs.readFile('dist/index.html','utf8');
+ for(const name of ['assistant-server.js','ollama-transport.js','http-server.js','server-security.js','ollama-bridge.js'])await assert.rejects(fs.access('dist/src/'+name));
  const raw=html.match(/<script type="importmap">(.*?)<\/script>/)[1];
  assert(html.includes("'sha256-"+createHash('sha256').update(raw).digest('base64')+"'"));
  const {imports}=JSON.parse(raw);assert.equal(Object.keys(imports).length,12);

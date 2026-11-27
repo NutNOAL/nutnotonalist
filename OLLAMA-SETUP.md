@@ -1,47 +1,40 @@
-# NutNOAL Ollama setup
+# Ollama on Fly
 
-These files start Ollama on a Linux VPS. They do not install it into the Fly
-web image or connect a Fly machine to a remote VPS automatically.
+NutNOAL and Ollama now run in **one Fly machine**. No separate VPS, bridge token,
+or public Ollama port is needed.
 
-## On the VPS
+## Deploy
 
-1. Install Ollama using https://docs.ollama.com/linux . If already installed,
-   skip installation; do not start a duplicate server.
-2. Keep its API on loopback. For the official systemd installation:
+From this repository, after signing into Fly:
 
 ```sh
-sudo mkdir -p /etc/systemd/system/ollama.service.d
-sudo cp deploy/ollama-local.conf /etc/systemd/system/ollama.service.d/nutnoal.conf
-sudo systemctl daemon-reload
-sudo systemctl enable --now ollama
-sudo systemctl restart ollama
-sh scripts/setup-ollama.sh
+fly volumes create ollama_models --region ewr --size 10
+fly deploy --ha=false
+fly logs
 ```
 
-Run these from the repository root. The setup script downloads `llama3.2:3b`,
-the exact model the app expects. It may take several minutes and disk space.
+Create the volume only if one named `ollama_models` does not already exist in the
+app's region. Check with `fly volumes list` first. Verify the app name and
+`PUBLIC_ORIGIN` in `fly.toml`. See [deployment guide](DEPLOY-FLY.md).
 
-Without systemd, run `sh scripts/start-ollama.sh` in one terminal and
-`sh scripts/setup-ollama.sh` in another. The foreground server stops when its
-terminal closes; systemd is preferred for persistence.
+## What happens
 
-## Check it
+- The image starts Node and Ollama together; both services run as the unprivileged `node` user.
+- Ollama listens only on `127.0.0.1:11434`. Only the web app is exposed.
+- Startup downloads `llama3.2:3b` if missing, keeping it in `/data/models` on the volume.
+- The web app stays available during download. Use **Test VPS assistant** once logs say **Assistant model ready**.
+- Failed downloads retry. If either service exits, the supervisor stops the other and exits nonzero.
 
-```sh
-OLLAMA_HOST=127.0.0.1:11434 ollama list
-curl --fail http://127.0.0.1:11434/api/tags
-```
+The starting configuration is **2 shared CPUs, 8 GB RAM, 10 GB storage**.
+It stays running to avoid interrupted initial downloads and cold starts, so compute
+charges continue while idle. CPU answers can be slow; measure before downsizing.
 
-If NutNOAL's Node server runs directly on this same VPS, the existing assistant
-bridge connects to it without code changes. Use **Test VPS assistant** in the app.
-A Docker container has its own loopback; host Ollama is not automatically reachable.
+## Troubleshooting
 
-## When NutNOAL is on Fly.io
+- **Unavailable:** check `fly logs`; the initial model download may still be running.
+- **Out of memory:** increase RAM or investigate model/context usage.
+- **Lost models:** verify the volume is mounted at `/data`; do not delete it during redeployment.
+- **Slow answers:** shared CPU inference may exceed the app's timeout; benchmark before public use.
 
-The current Fly configuration runs only the web app. Its `127.0.0.1` is not this
-VPS. A separate authenticated HTTPS assistant bridge or private network connection
-is still required, along with an application-side connection change. Do not open
-port 11434 publicly as a shortcut. No credentials belong in browser code or Git.
-
-These setup files are supplied but have not been run on your behalf. They do not
-change your Fly machine size or install/download any model during web deployment.
+Optional separate-VPS configuration files remain in `deploy/`, but are not used
+by the default image. No model, Fly machine, or volume has been provisioned locally.

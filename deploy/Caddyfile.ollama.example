@@ -1,0 +1,11 @@
+# Set ASSISTANT_DOMAIN to your dedicated bridge hostname (not a URL).
+# Caddy must run on the same host as the loopback bridge.
+{$ASSISTANT_DOMAIN} {
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "no-referrer"
+    }
+    reverse_proxy 127.0.0.1:11436
+    # Do not add request-body or Authorization logging.
+}
