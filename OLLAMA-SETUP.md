@@ -25,7 +25,7 @@ app's region. Check with `fly volumes list` first. Verify the app name and
 - The web app stays available during download. Use **Test VPS assistant** once logs say **Assistant model ready**.
 - Failed downloads retry. If either service exits, the supervisor stops the other and exits nonzero.
 
-The starting configuration is **2 shared CPUs, 8 GB RAM, 10 GB storage**.
+The starting configuration is **2 shared CPUs, 4 GB RAM, 10 GB storage** (Fly allows at most 2 GB per shared CPU).
 It stays running to avoid interrupted initial downloads and cold starts, so compute
 charges continue while idle. CPU answers can be slow; measure before downsizing.
 

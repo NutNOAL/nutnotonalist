@@ -15,7 +15,7 @@ Updates use `fly deploy`; Git pushes do not deploy automatically.
 
 ## Runtime
 
-- 2 shared CPUs, 8 GB RAM, persistent 10 GB model volume.
+- 2 shared CPUs, 4 GB RAM (the shared-CPU maximum of 2 GB per CPU), persistent 10 GB model volume.
 - Always on by default; compute costs continue while idle.
 - Node serves HTTPS through Fly on internal port 8080; Ollama stays on loopback.
 - Startup downloads the model if missing. `/healthz` checks the web app, not model readiness.
