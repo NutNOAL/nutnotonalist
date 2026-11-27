@@ -30,7 +30,6 @@ Restoration never overwrites an existing wallet. Do not delete the old profile o
 - HTTP responses include CSP (with the generated import-map hash), anti-framing, no-referrer, nosniff, restricted Permissions-Policy, and production HSTS. Production startup requires an exact HTTPS `PUBLIC_ORIGIN`.
 - The public payment-check proxy is disabled. The optional local companion remains separate; its detection is not proof of checkout support.
 - Server-only assistant and transport modules are excluded from the public build. Remote model access requires HTTPS and a server-side token, never browser credentials.
-- This checkout should be a normal Git worktree with its metadata in `.git/`. Do not commit Git-internal files such as `HEAD`, `objects/`, `hooks/`, `config`, or `packed-refs` as project files.
 
 Dependency lifecycle scripts are disabled in `.npmrc`; exact versions and lockfile integrity are checked by the supply-chain policy.
 
@@ -39,8 +38,6 @@ Dependency lifecycle scripts are disabled in `.npmrc`; exact versions and lockfi
 The suite covers encrypted storage, quote validation and races, operation serialization, pending-payment recovery, backup import, recovery scanning, wallet popover secret clearing, card handoffs, assistant validation, URL safety, and supply-chain policy.
 
 Passing tests are not the same as an independent audit or a real-value payment test. Fake-mint and mocked-browser tests must not be represented as proof of production funds safety.
-
-The misplaced root Git metadata was removed from the current index and preserved outside the repository. The active `.git/` is unchanged; older commits still contain that historical metadata. No history rewrite was performed. Checkout files have group/other write permission removed. Pattern scans found no live secrets, but cannot guarantee absence of every possible secret. Docker image and live remote-Ollama deployment require separate verification.
 
 ## Reporting an issue
 

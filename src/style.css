@@ -347,9 +347,6 @@ a{text-underline-offset:4px}
 .card-receipt-handoff{margin-top:28px;padding-top:24px;border-top:1px solid var(--ui-border)}
 .card-receipt-handoff h3{margin:0 0 8px}
 .card-receipt-handoff .flow-next{margin-top:16px;padding-top:0}
-.wallet-card-next{padding:0 24px 24px;display:grid;gap:8px}
-.wallet-card-next p{margin:0}
-.wallet-card-next button{margin:0;justify-self:end}
 #cardDonationDestination{overflow-wrap:anywhere}
 
 /* Focused payment wizard: 21st.dev form, stepper and wallet-card references.

@@ -6,6 +6,14 @@ A privacy-oriented donation flow with a browser-based Cashu wallet and an option
 - Buy a prepaid/virtual card, then continue to donation checkout.
 - Keep an encrypted wallet locally, with backup and recovery tools.
 
+## Why "Not on a List"
+
+Giving to a cause can put your name on a list. Card payments, bank transfers and donation platforms record who paid. Those records can be kept, shared, sold, leaked or handed over on request, which can tie you to causes you would rather keep private.
+
+NutNOAL is built to keep that link weak. Fund with ecash, pay with a prepaid card, and the donation is harder to trace back to you. More privacy at each step means less chance your name ends up on someone's list. Hence: Nut Not on a List.
+
+It reduces exposure; it can't promise to remove it. The mint, card provider, card network and recipient can each still keep records.
+
 > Prototype: use small amounts. Cashu mints are custodial; VPNs and prepaid cards do not guarantee anonymity. See [security and privacy](SECURITY.md).
 
 ## Run locally

@@ -103,9 +103,6 @@ export function initWalletPopover(getCtx){
   // Render balance + mint
   function renderPop(){invalidatePopReviews();renderMode();
     const {state,wallet,total}=getCtx();
-    const card=getCtx().paymentPurpose?.()==='card';
-    $('wpCardNextArea').hidden=!card;
-    $('wpCardNext').textContent=getCtx().cardPurchasePaid?.()?'Continue to card receipt →':'Back to card purchase';
     const bal=wallet?.persistenceBlocked?'unsaved':state?total(state.proofs):null;
     $('wpAmount').textContent=bal===null?'—':bal.toLocaleString();
     $('chipSats').textContent=bal===null?'—':bal.toLocaleString();
@@ -326,7 +323,6 @@ export function initWalletPopover(getCtx){
     catch{$('wpEcashToken').select();wpStatus('Copy blocked by the browser: the token is selected, copy it manually.');}
   });
 
-  $('wpCardNext')?.addEventListener('click',()=>getCtx().returnToCard?.());
 
   // Fund via Lightning
   $('wpFund').addEventListener('click',async()=>{
