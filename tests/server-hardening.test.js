@@ -58,7 +58,9 @@ test('HTTP inference slots and rate limit reject overlapping and excess work',as
  await begun;
  const second=await fetch(base+'/api/assistant/answer',post(base,{question:'Again'}));assert.equal(second.status,429);assert.equal(calls,1);
  release();assert.equal((await first).status,200);
- const third=await fetch(base+'/api/assistant/answer',post(base,{question:'Again'}));assert.equal(third.status,429);assert.equal(third.headers.get('retry-after'),'60');
+ // The busy rejection did not spend budget: one more request fits, then the limit applies.
+ const third=await fetch(base+'/api/assistant/answer',post(base,{question:'Again'}));assert.equal(third.status,200);
+ const fourth=await fetch(base+'/api/assistant/answer',post(base,{question:'Again'}));assert.equal(fourth.status,429);assert.equal(fourth.headers.get('retry-after'),'60');
 });
 test('remote model transport requires private token file, HTTPS, and rejects redirects',async t=>{
  const root=await fixture(t);const file=path.join(root,'token');

@@ -14,19 +14,36 @@ function privateV4(address){
   const [a,b]=address.split('.').map(Number);
   return a===0||a===10||a===127||a>=224||a===169&&b===254||a===172&&b>=16&&b<=31||a===192&&(b===0||b===88||b===168)||a===100&&b>=64&&b<=127||a===198&&(b===18||b===19||b===51)||a===203&&b===0;
 }
+// Expand an IPv6 address (including a trailing dotted IPv4 part) to 8 numeric groups.
+function ipv6Groups(address){
+  let text=address;
+  const dotted=text.match(/^(.*:)(\d+\.\d+\.\d+\.\d+)$/);
+  if(dotted){const p=dotted[2].split('.').map(Number);text=dotted[1]+(p[0]<<8|p[1]).toString(16)+':'+(p[2]<<8|p[3]).toString(16);}
+  const [head,tail]=text.split('::');
+  const h=head?head.split(':'):[],t=tail?tail.split(':'):[];
+  const groups=tail===undefined?h:[...h,...Array(8-h.length-t.length).fill('0'),...t];
+  return groups.map(group=>parseInt(group,16));
+}
+const embeddedV4=(hi,lo)=>[hi>>8,hi&255,lo>>8,lo&255].join('.');
 export function privateAddress(address){
-  const normalized=address.toLowerCase().replace(/^\[|\]$/g,'');
+  const normalized=address.toLowerCase().replace(/^\[|\]$/g,'').replace(/%.*$/,'');
   const family=net.isIP(normalized);
   if(family===4)return privateV4(normalized);
   if(family!==6)return true;
-  if(normalized.startsWith('::ffff:')){
-    const mapped=normalized.slice(7);
-    if(mapped.includes('.'))return privateV4(mapped);
-    const hex=mapped.split(':').map(part=>part.padStart(4,'0')).join('');
-    if(!/^[0-9a-f]{8}$/.test(hex))return true;
-    return privateV4([0,2,4,6].map(offset=>String(parseInt(hex.slice(offset,offset+2),16))).join('.'));
-  }
-  return normalized==='::'||normalized==='::1'||normalized.startsWith('fc')||normalized.startsWith('fd')||normalized.startsWith('fe8')||normalized.startsWith('fe9')||normalized.startsWith('fea')||normalized.startsWith('feb')||normalized.startsWith('ff')||normalized.startsWith('2001:db8')||normalized.startsWith('2001:0');
+  const g=ipv6Groups(normalized);
+  if(g.length!==8||g.some(x=>!Number.isInteger(x)||x<0||x>0xffff))return true;
+  // ::/8 — IPv4-mapped (::ffff:a.b.c.d) is judged by its IPv4 address; everything
+  // else here (::, ::1, IPv4-compatible ::a.b.c.d, SIIT) is blocked.
+  if(g[0]===0)return g.slice(0,5).every(x=>x===0)&&g[5]===0xffff?privateV4(embeddedV4(g[6],g[7])):true;
+  // NAT64: the well-known prefix reaches the embedded IPv4 address; local-use NAT64 (64:ff9b:1::/48) is private.
+  if(g[0]===0x64&&g[1]===0xff9b)return g.slice(2,6).every(x=>x===0)?privateV4(embeddedV4(g[6],g[7])):true;
+  if(g[0]===0x2002)return privateV4(embeddedV4(g[1],g[2])); // 6to4
+  if(g[0]===0x100&&g[1]===0&&g[2]===0&&g[3]===0)return true; // discard-only
+  if(g[0]===0x2001&&(g[1]<0x200||g[1]===0xdb8))return true; // IETF special-purpose (incl. Teredo), documentation
+  if((g[0]&0xfe00)===0xfc00)return true; // unique local
+  if((g[0]&0xffc0)===0xfe80||(g[0]&0xffc0)===0xfec0)return true; // link-local, site-local
+  if((g[0]&0xff00)===0xff00)return true; // multicast
+  return false;
 }
 export async function publicHttpsTarget(raw,lookup=dns.lookup){
   let url;try{url=new URL(raw);}catch{throw Error('Invalid URL.');}

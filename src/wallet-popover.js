@@ -2,6 +2,8 @@
 // Receives getWalletCtx() that returns {state,wallet,save,total,httpsURL,sdk}.
 export function initWalletPopover(getCtx){
   const $=id=>document.getElementById(id);
+  // Includes the legacy key: a vault from an older build counts as an existing wallet.
+  const storedWallet=()=>!!(localStorage.getItem('nutnoal')||localStorage.getItem('quiet-give-v1'));
   const pop=$('walletPopover'), panel=$('walletPanel'), chip=$('walletChip');
   if(!pop||!panel||!chip) return;
 
@@ -45,7 +47,7 @@ export function initWalletPopover(getCtx){
         p.hidden=p.dataset.panel!=='setup';
       });
       // Reset to welcome slide, except show unlock directly if existing
-      const existing=!!localStorage.getItem('quiet-give-v1');
+      const existing=storedWallet();
       const unlockBtn=$('wpGoUnlock');if(unlockBtn)unlockBtn.hidden=!existing;
       showSlide('wpSlide0');
     } else {
@@ -88,13 +90,13 @@ export function initWalletPopover(getCtx){
   // Status helper
   function wpStatus(msg){$('wpStatus').textContent=msg;}
 
-  let reviewEpoch=0;
+  let reviewEpoch=0,freshToken='';
   function invalidatePopReviews(){reviewEpoch++;popQuote=null;popOnchainQuote=null;ecashReview=null;$('wpReview').hidden=true;$('wpOnchainReview').hidden=true;$('wpEcashConfirm').hidden=true;}
   function clearSensitive(){
     invalidatePopReviews();
     for(const id of ['wpPassword','wpPasswordRecover','wpPasswordUnlock','wpRestorePhrase','password','restorePhrase','bip39Passphrase','wpReceiveToken','wpBip39Passphrase']){if($(id))$(id).value='';}
     $('wpPhraseOut').textContent='';$('wpPhrasePanel').hidden=true;$('wpPhraseWarning').checked=false;
-    $('wpEcashToken').value='';$('wpEcashResult').hidden=true;
+    freshToken='';$('wpEcashToken').value='';$('wpEcashResult').hidden=true;
   }
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')clearSensitive();});
   $('lock')?.addEventListener('click',()=>{clearSensitive();closePop();});
@@ -134,7 +136,7 @@ export function initWalletPopover(getCtx){
     const {state:currentState}=getCtx();
     if(currentState){wpSetupStatus('Already unlocked.',statusId);return;}
     // Create/restore must never fall through to decrypting (or replacing) a wallet already saved here.
-    if(statusId!=='wpUnlockStatus'&&localStorage.getItem('quiet-give-v1')){
+    if(statusId!=='wpUnlockStatus'&&storedWallet()){
       wpSetupStatus('A wallet is already saved in this browser. Use “Unlock wallet” with that wallet’s password. Creating or restoring another wallet requires an empty browser profile.',statusId);
       const unlockBtn=$('wpGoUnlock');if(unlockBtn)unlockBtn.hidden=false;
       return;
@@ -288,7 +290,10 @@ export function initWalletPopover(getCtx){
   });
 
   // Send ecash: review exact cost, then create a bearer token from the balance.
-  function renderLastSent(state){const token=state?.lastSent?.token||'';$('wpEcashToken').value=token;$('wpEcashResult').hidden=!token;}
+  // The bearer token is shown only right after creation or on explicit request,
+  // never re-rendered every time the popover opens. It stays in the encrypted vault.
+  function renderLastSent(state){const token=freshToken;$('wpEcashToken').value=token;$('wpEcashResult').hidden=!token;const show=$('wpEcashShowLast');if(show)show.hidden=!!token||!state?.lastSent?.token;}
+  $('wpEcashShowLast')?.addEventListener('click',()=>{const {state}=getCtx();freshToken=state?.lastSent?.token||'';renderLastSent(state);});
   $('wpEcashAmount').addEventListener('input',()=>{ecashReview=null;$('wpEcashConfirm').hidden=true;$('wpEcashInfo').textContent='';});
   $('wpEcashReview').addEventListener('click',async()=>{
     const {state,wallet,total}=getCtx();
@@ -312,6 +317,7 @@ export function initWalletPopover(getCtx){
     try{
       const {sendEcash}=await import('./send-ecash.js');
       const msg=await sendEcash(wallet,reviewed.amount,reviewed);
+      freshToken=getCtx().state?.lastSent?.token||'';
       $('wpEcashAmount').value='';renderPop();wpStatus(msg);
     }catch(e){wpStatus('Ecash token not created. '+e.message);renderPop();}
   });
@@ -339,7 +345,7 @@ export function initWalletPopover(getCtx){
   $('wpCheck').addEventListener('click',async()=>{
     const {wallet}=getCtx();
     if(!wallet){wpStatus('Unlock your wallet first.');return;}
-    try{const purpose=wallet.state?.pending?.purpose;const result=await wallet.recover();getCtx().paymentComplete?.({purpose,result,cardRevision:cardRecoveryContext?.wallet===wallet?cardRecoveryContext.cardRevision:undefined});wpStatus(result);renderPop();}catch(e){wpStatus(e.message);}
+    try{const purpose=wallet.state?.pending?.purpose,finishingSend=wallet.state?.pending?.kind==='send';const result=await wallet.recover();if(finishingSend&&!wallet.state?.pending)freshToken=wallet.state?.lastSent?.token||'';getCtx().paymentComplete?.({purpose,result,cardRevision:cardRecoveryContext?.wallet===wallet?cardRecoveryContext.cardRevision:undefined});wpStatus(result);renderPop();}catch(e){wpStatus(e.message);}
   });
 
   // Keep pending-payment recovery reachable from Send without leaving the wallet.
@@ -351,7 +357,7 @@ export function initWalletPopover(getCtx){
     if(!state){wpStatus('Unlock your wallet first.');return;}
     try{
       await save();
-      const url=URL.createObjectURL(new Blob([localStorage.getItem('quiet-give-v1')],{type:'application/json'}));
+      const url=URL.createObjectURL(new Blob([localStorage.getItem('nutnoal')],{type:'application/json'}));
       const a=document.createElement('a');a.href=url;a.download='NutNOAL-encrypted-backup.json';a.click();
       setTimeout(()=>URL.revokeObjectURL(url),1000);wpStatus('Backup downloaded. Keep it and its password safe.');
     }catch(e){wpStatus('Backup failed: '+e.message);}
@@ -373,7 +379,7 @@ export function initWalletPopover(getCtx){
   $('wpPauseRecovery')?.addEventListener('click',()=>{$('stopRecovery').onclick();wpStatus('Pausing after the current batch is saved…');});
   $('wpRestoreWallet')?.addEventListener('click',()=>{
     const {state}=getCtx();
-    if(state||localStorage.getItem('quiet-give-v1')){
+    if(state||storedWallet()){
       wpStatus('Restore needs an empty browser profile so it cannot overwrite this wallet. Open NutNOAL in a fresh profile, then choose Restore.');
       return;
     }

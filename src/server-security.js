@@ -1,8 +1,10 @@
 import {isIP} from 'node:net';
 
 // Fixed windows, bounded memory, no persistence or raw-IP logging.
-// Forwarded headers are intentionally not trusted. A shared reverse proxy may
-// share one bucket; the global budget still protects inference from IP rotation.
+// Generic forwarded headers are never trusted. Fly-Client-IP is used only when the
+// deployment opts in (TRUST_FLY_CLIENT_IP=1), because Fly's edge overwrites it;
+// otherwise a shared reverse proxy shares one bucket. The global budget still
+// protects inference from IP rotation.
 export function createLimiter({limit=10,globalLimit=30,windowMs=60_000,maxClients=4096,now=Date.now}={}){
  const clients=new Map();let global={start:now(),count:0};
  return key=>{
@@ -24,10 +26,14 @@ export function sameOrigin(req,publicOrigin){
  try{
   if(req.headers['sec-fetch-site']==='cross-site')return false;
   const origin=normalizeOrigin(req.headers.origin);
+  // Without a configured origin (development) the Host header is attacker-chosen
+  // after DNS rebinding, so only loopback hosts may stand in for the origin.
+  if(!publicOrigin&&!/^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d{1,5})?$/i.test(String(req.headers.host||'')))return false;
   return Boolean(origin)&&origin===(publicOrigin||'http://'+req.headers.host);
  }catch{return false;}
 }
-export function clientKey(req){
+export function clientKey(req,{trustFlyClientIp=false}={}){
+ if(trustFlyClientIp){const fly=String(req.headers['fly-client-ip']||'').trim();if(isIP(fly))return fly;}
  const peer=req.socket.remoteAddress||'unknown';
  return isIP(peer)?peer:'unknown';
 }

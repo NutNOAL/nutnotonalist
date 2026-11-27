@@ -534,7 +534,9 @@ header .btn-assistant,header #walletChip,#themePreference{border-color:var(--btn
 .wp-tab:hover{color:var(--ui-text)}
 .wp-tab.active,.wp-tabs button.active{color:var(--ui-text);border-bottom-color:var(--ui-text)}
 /* Rows: equal heights and centred contents. */
-.flow-next,.wallet-actions,.assistant-controls,.wp-inline-row{align-items:center;gap:8px}
+.flow-next,.wallet-actions,.assistant-controls{align-items:center;gap:8px}
+/* Amount + button row: align the button with the input (not the label text) and match its height. */
+.wp-inline-row>button{min-height:48px}
 .flow-next>button,.wallet-actions>button,.assistant-controls>*,.wp-inline-row>button{margin:0}
 .flow-next>.flow-back{margin-right:auto}
 .assistant-controls>label:has(input[type=checkbox]){display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border:1px solid var(--ui-border-strong);border-radius:10px}

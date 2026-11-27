@@ -34,6 +34,8 @@ primary_region = 'ewr'
   HOST = "0.0.0.0"
   PORT = "8080"
   PUBLIC_ORIGIN = "https://nutnoal-git-red-waterfall-9251.fly.dev"
+  # Fly's edge sets Fly-Client-IP; trust it only on Fly, for per-visitor assistant limits.
+  TRUST_FLY_CLIENT_IP = "1"
 
 [[http_service.checks]]
   grace_period = "10s"

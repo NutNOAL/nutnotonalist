@@ -116,3 +116,13 @@ test('create and restore never try to decrypt an existing saved wallet',async()=
   assert.equal(unlocked,false);assert.match(get(status).textContent,/already saved in this browser/);assert.equal(get('wpGoUnlock').hidden,false);
  }
 });
+test('last bearer token is not re-rendered on open; shown only on request and cleared when hidden',async()=>{
+ const {get,ctx,api,hide}=setup({stored:'vault'});
+ ctx.state.lastSent={token:'cashuBsecret',amount:10};
+ api.renderPop();
+ assert.equal(get('wpEcashToken').value,'');assert.equal(get('wpEcashResult').hidden,true);assert.equal(get('wpEcashShowLast').hidden,false);
+ await get('wpEcashShowLast').fire('click');
+ assert.equal(get('wpEcashToken').value,'cashuBsecret');assert.equal(get('wpEcashResult').hidden,false);
+ hide();assert.equal(get('wpEcashToken').value,'');
+ api.renderPop();assert.equal(get('wpEcashToken').value,'');
+});
