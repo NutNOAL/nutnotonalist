@@ -1,5 +1,6 @@
 import './assistant-ui.js';
 import './theme.js';
+import './polish.js';
 import {inspectToken,receiveToken} from './receive.js';
 import {initWalletPopover} from './wallet-popover.js';
 import {createDeposit,claimDeposit} from './onchain.js';

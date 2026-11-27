@@ -20,3 +20,7 @@ dist/
 *.pfx
 NutNOAL-*backup*.json
 *seed-backup*.json
+
+# Local research output
+reports/
+research_notes/

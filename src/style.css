@@ -576,3 +576,59 @@ body::before,body::after{content:"";display:block;position:fixed;inset:0;width:a
 body::before{background:repeating-radial-gradient(circle at 92% 4%,transparent 0 54px,var(--ring) 54px 55.5px),radial-gradient(820px circle at 92% 4%,var(--glow),transparent 65%);-webkit-mask-image:radial-gradient(1150px circle at 92% 4%,#000 15%,transparent 72%);mask-image:radial-gradient(1150px circle at 92% 4%,#000 15%,transparent 72%)}
 body::after{background:radial-gradient(circle,var(--mesh) 1.1px,transparent 1.6px) 0 0/20px 20px;-webkit-mask-image:radial-gradient(820px circle at 0% 100%,#000 10%,transparent 70%);mask-image:radial-gradient(820px circle at 0% 100%,#000 10%,transparent 70%)}
 @media(prefers-reduced-transparency:reduce),(forced-colors:active),print{body::before,body::after{display:none}}
+
+/* ==== Polish layer: aurora drift, grain, glass rim, press feedback ====
+   Pure CSS, no external assets. Motion uses transform only (compositor-cheap) and is
+   switched off by the global prefers-reduced-motion rule above; decorations are
+   removed for reduced transparency, forced colors and print. */
+:root{--orb-1:#6366f130;--orb-2:#14b8a628;--rim:#ffffffe6;--rim-2:#6366f12e;--card-shadow:#4f46e50f;
+ --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+html[data-theme="dark"]{--orb-1:#6366f138;--orb-2:#2dd4bf1f;--rim:#ffffff26;--rim-2:#a5b4fc24;--card-shadow:#00000040;
+ --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .05 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* Static grain over the backdrop: hides gradient banding, costs nothing after first paint. */
+body{background:var(--grain) 0 0/160px 160px,radial-gradient(760px circle at 0% 100%,var(--glow-2),transparent 70%) fixed,var(--ui-bg)}
+
+/* Two soft aurora orbs drifting slowly (48s / 62s). Radial gradients instead of filter:blur. */
+.orb{display:block;position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:none;opacity:1;will-change:transform}
+.orb.one{width:46vmax;height:46vmax;top:-16vmax;left:-14vmax;right:auto;bottom:auto;background:radial-gradient(circle,var(--orb-1),transparent 68%);transform:none;animation:orb-drift-a 48s ease-in-out infinite alternate}
+.orb.two{width:40vmax;height:40vmax;right:-14vmax;bottom:-16vmax;top:auto;left:auto;background:radial-gradient(circle,var(--orb-2),transparent 68%);animation:orb-drift-b 62s ease-in-out infinite alternate}
+@keyframes orb-drift-a{to{transform:translate3d(9vmax,7vmax,0) scale(1.08)}}
+@keyframes orb-drift-b{to{transform:translate3d(-8vmax,-6vmax,0) scale(1.1)}}
+
+/* Cards: near-opaque surface (text contrast unchanged) with a light specular rim and tinted depth. */
+.glass{position:relative;background:color-mix(in srgb,var(--ui-surface) 90%,transparent);box-shadow:0 1px 2px #0000000d,0 12px 32px -12px var(--card-shadow)}
+.glass::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(160deg,var(--rim),transparent 35%,transparent 70%,var(--rim-2));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+
+/* Press feedback: quick scale-down with a crisp ease-out. */
+button:not(.wp-tab),.button{transition:background .15s,border-color .15s,color .15s,box-shadow .15s,transform .12s cubic-bezier(.23,1,.32,1)}
+button:not(.wp-tab):active:not(:disabled),.button:active{transform:scale(.97)}
+button.primary:hover:not(:disabled),.button.primary:hover{box-shadow:0 1px 2px #0000000d,0 6px 18px -6px var(--ui-ring)}
+
+@media(prefers-reduced-transparency:reduce),(forced-colors:active),print{.orb,.glass::after{display:none}body{background:var(--ui-bg)}.glass{background:var(--ui-surface)}}
+@media(forced-colors:active){button:not(.wp-tab):active:not(:disabled),.button:active{transform:none}}
+/* Phones/touch: keep the orbs but static, to save battery behind the blurred sticky header. */
+@media(hover:none),(max-width:760px){.orb.one,.orb.two{animation:none;will-change:auto}}
+
+/* Screen-reader-only text (balance announcements). */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* Success checkmark drawn beside confirmed wallet results. */
+.success-check{width:20px;height:20px;margin:0 8px -4px 0;fill:none;stroke:#16a34a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+html[data-theme="dark"] .success-check{stroke:#4ade80}
+.success-check circle,.success-check path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw-check .45s cubic-bezier(.23,1,.32,1) forwards}
+.success-check path{animation-delay:.25s}
+@keyframes draw-check{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.success-check circle,.success-check path{stroke-dashoffset:0}}
+
+/* Form fields: solid 2px focus ring that shows on any background. */
+input:focus,select:focus,textarea:focus{border-color:var(--ui-ring);box-shadow:0 0 0 1px var(--ui-ring),0 0 0 4px color-mix(in srgb,var(--ui-ring) 18%,transparent)}
+
+/* "Reduce visual effects" switch in the footer, and what it turns off. */
+#effectsPreference{display:block;margin:10px auto 0;min-height:36px;padding:6px 12px;font-size:13px;color:var(--ui-muted);background:transparent;border-color:var(--ui-border);box-shadow:none}
+#effectsPreference[aria-pressed="true"]{color:var(--ui-text);border-color:var(--ui-border-strong)}
+html[data-effects="reduced"] .orb,html[data-effects="reduced"] .glass::after,html[data-effects="reduced"] body::before,html[data-effects="reduced"] body::after{display:none}
+html[data-effects="reduced"] body{background:var(--ui-bg)}
+html[data-effects="reduced"] .glass{background:var(--ui-surface)}
+html[data-effects="reduced"] header{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--ui-bg)}
+html[data-effects="reduced"] .success-check circle,html[data-effects="reduced"] .success-check path{animation:none;stroke-dashoffset:0}
