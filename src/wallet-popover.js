@@ -25,11 +25,8 @@ export function initWalletPopover(getCtx){
   // back button goes to slide 1
   $('wpSlidePrev')?.addEventListener('click',()=>showSlide('wpSlide1'));
   // welcome → slide 1 (new/recover choice)
-  $('wpSlideStart')?.addEventListener('click',()=>{
-    const existing=!!localStorage.getItem('quiet-give-v1');
-    showSlide(existing?'wpSlide3Unlock':'wpSlide1');
-  });
-  // unlock existing link on welcome
+  $('wpSlideStart')?.addEventListener('click',()=>showSlide('wpSlide1'));
+  // unlock existing wallet from welcome
   $('wpGoUnlock')?.addEventListener('click',()=>showSlide('wpSlide3Unlock'));
   // choice buttons
   $('wpChooseNew')?.addEventListener('click',()=>showSlide('wpSlide2New'));
@@ -49,7 +46,7 @@ export function initWalletPopover(getCtx){
       });
       // Reset to welcome slide, except show unlock directly if existing
       const existing=!!localStorage.getItem('quiet-give-v1');
-      const hint=$('wpExistingHint');if(hint)hint.hidden=!existing;
+      const unlockBtn=$('wpGoUnlock');if(unlockBtn)unlockBtn.hidden=!existing;
       showSlide('wpSlide0');
     } else {
       tabs.hidden=false;
