@@ -1,10 +1,10 @@
-# fly.toml app configuration file generated for nutnoal-git-red-waterfall-9251 on 2026-11-27T17:03:20Z
+# Example Fly.io configuration. Copy to fly.toml (gitignored) and fill in your values:
+#   cp fly.toml.example fly.toml
 #
 # See https://docs.fly.io/reference/configuration for information about how to use this file.
-#
 
-app = 'nutnoal-git-red-waterfall-9251'
-primary_region = 'ewr'
+app = 'your-app-name'
+primary_region = 'your-region'  # e.g. a code from `fly platform regions`
 
 [http_service]
   internal_port = 8080
@@ -33,7 +33,7 @@ primary_region = 'ewr'
   NODE_ENV = "production"
   HOST = "0.0.0.0"
   PORT = "8080"
-  PUBLIC_ORIGIN = "https://nutnoal-git-red-waterfall-9251.fly.dev"
+  PUBLIC_ORIGIN = "https://your-app-name.fly.dev"
   # Fly's edge sets Fly-Client-IP; trust it only on Fly, for per-visitor assistant limits.
   TRUST_FLY_CLIENT_IP = "1"
 

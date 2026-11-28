@@ -5,9 +5,9 @@ The default image runs **NutNOAL + Ollama on one machine**.
 ## First deployment
 
 1. Install Fly CLI and run `fly auth login`.
-2. Confirm the existing app name, region and exact HTTPS `PUBLIC_ORIGIN` in `fly.toml`.
+2. Copy `fly.toml.example` to `fly.toml` (gitignored) and set the app name, region and exact HTTPS `PUBLIC_ORIGIN`.
 3. Check `fly volumes list`. If needed, create the model volume in the same region:
-   `fly volumes create ollama_models --region ewr --size 10`.
+   `fly volumes create ollama_models --region <your-region> --size 10`.
 4. Run `fly deploy --ha=false`, then `fly status` and `fly logs`.
 
 For a new Fly app, create it first and update both the app name and public origin.

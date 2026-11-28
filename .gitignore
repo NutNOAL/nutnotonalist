@@ -24,3 +24,6 @@ NutNOAL-*backup*.json
 # Local research output
 reports/
 research_notes/
+
+# Deployment config with real app name and region; see fly.toml.example
+fly.toml

@@ -8,14 +8,14 @@ or public Ollama port is needed.
 From this repository, after signing into Fly:
 
 ```sh
-fly volumes create ollama_models --region ewr --size 10
+fly volumes create ollama_models --region <your-region> --size 10
 fly deploy --ha=false
 fly logs
 ```
 
 Create the volume only if one named `ollama_models` does not already exist in the
 app's region. Check with `fly volumes list` first. Verify the app name and
-`PUBLIC_ORIGIN` in `fly.toml`. See [deployment guide](DEPLOY-FLY.md).
+`PUBLIC_ORIGIN` in `fly.toml` (copied from `fly.toml.example`). See [deployment guide](DEPLOY-FLY.md).
 
 ## What happens
 
