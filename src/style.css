@@ -713,7 +713,20 @@ html[data-effects="reduced"] .balance-redactable::after{transition:none}
 @media print{.redact::after{display:none}}
 
 /* Optional project-status disclosure beneath the brand. */
-.header-brand{flex-direction:column;align-items:flex-start;gap:8px}
+.header-brand{flex-direction:row;align-items:center;gap:16px;flex:1 0 auto}
+.header-wallet{flex:0 0 auto;max-width:none}
+#wipTrigger{flex-shrink:0;white-space:nowrap}
+@media(max-width:1000px){
+ header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"brand brand brand" "assist wallet theme";gap:12px}
+ .header-brand{grid-area:brand;justify-content:flex-start}
+ .header-center{grid-area:assist;justify-content:flex-start}
+ .header-center .btn-assistant{width:auto}
+ .header-wallet{grid-area:wallet}
+ header>#themePreference{grid-area:theme}
+ .brand{flex-direction:column;align-items:flex-start;gap:2px}
+ .brand span{display:block;font-size:10px;white-space:normal}
+}
+@media(max-width:400px){header{column-gap:6px}.header-center .btn-assistant{padding-inline:8px;font-size:11px}header #walletChip{padding-inline:6px}.header-wallet{gap:4px;flex-wrap:wrap}}
 #wipTrigger{margin:0;min-height:36px;padding:6px 10px;font-size:12px;color:var(--ui-text);background:var(--ui-surface);border:1px solid var(--ui-border-strong);border-radius:var(--radius)}
 #wipNotice{box-sizing:border-box;inset:100px auto auto max(16px,calc((100vw - 1080px)/2));margin:0;width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 120px);overflow:auto;padding:24px;background:var(--ui-surface);color:var(--ui-text);border:1px solid var(--ui-border-strong);border-radius:var(--radius);box-shadow:0 16px 48px #0003;font-size:15px;line-height:1.55}
 #wipNotice h2{margin:0 0 12px;font-size:24px}
