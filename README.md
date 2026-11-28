@@ -48,4 +48,4 @@ Save an encrypted backup before changing domains or clearing browser storage. Fo
 
 ## License
 
-No license has been declared; all rights are reserved by the repository owner.
+[MIT License](LICENSE.md). Third-party components retain their own licenses and copyright notices.
