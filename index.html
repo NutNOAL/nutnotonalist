@@ -1,5 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3efe6"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https: http://127.0.0.1:11435; img-src 'self' data:; object-src 'none'; worker-src 'self'; frame-src 'none'; base-uri 'none'; form-action 'none'"><link rel="manifest" href="/manifest.webmanifest"><title>NutNOAL – Nut Not on a List</title></head><body><div class="orb one"></div><div class="orb two"></div>
-<header><div class="header-brand"><a class="brand" href="#connection">NutNOAL <span>Nut Not on a List</span></a></div><div class="header-center"><a class="btn-assistant" href="#activity"><svg class="assistant-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v3M9 3h6"/><rect x="4" y="6" width="16" height="14" rx="4"/><path d="M1 11v4m22-4v4M8 11h.01M16 11h.01M9 16h6"/></svg><span>Ask about Cashu</span></a></div><div class="header-wallet"><button id="walletChip" aria-haspopup="dialog" aria-controls="walletPopover"><img class="wallet-nut-icon" src="/cashu-icon.png" width="24" height="24" alt="" aria-hidden="true"><span class="chip-sats" id="chipSats">—</span><span class="chip-label">Cashu wallet</span></button><button id="lock">Lock</button></div></header>
+<header><div class="header-brand"><a class="brand" href="#connection">NutNOAL <span>Nut Not on a List</span></a><button id="wipTrigger" type="button" popovertarget="wipNotice">Work in progress</button></div><div class="header-center"><a class="btn-assistant" href="#activity"><svg class="assistant-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v3M9 3h6"/><rect x="4" y="6" width="16" height="14" rx="4"/><path d="M1 11v4m22-4v4M8 11h.01M16 11h.01M9 16h6"/></svg><span>Ask about Cashu</span></a></div><div class="header-wallet"><button id="walletChip" aria-haspopup="dialog" aria-controls="walletPopover"><img class="wallet-nut-icon" src="/cashu-icon.png" width="24" height="24" alt="" aria-hidden="true"><span class="chip-sats" id="chipSats">—</span><span class="chip-label">Cashu wallet</span></button><button id="lock">Lock</button></div></header>
+<aside id="wipNotice" popover aria-labelledby="wipTitle">
+<h2 id="wipTitle">Work in progress</h2>
+<p>NutNOAL is experimental and has not been independently security-audited.</p>
+<ul>
+<li><strong>Use test funds or small amounts you can afford to lose.</strong></li>
+<li>Save an encrypted wallet backup before clearing browser data or changing domains.</li>
+<li>Cashu mints hold the backing funds; recovery depends on the mint and your recovery material.</li>
+<li>VPNs and prepaid cards do not guarantee anonymity.</li>
+<li>Never enter recovery phrases, passwords, tokens, or card details into the AI assistant.</li>
+<li>Paying a card provider is not a completed donation—check the recipient’s receipt.</li>
+</ul>
+<button type="button" popovertarget="wipNotice" popovertargetaction="hide">Got it</button>
+</aside>
 <a class="skip-link" href="#mainContent">Skip to donation flow</a><main id="mainContent"><section class="intro"><h1>Give privately. Your <span class="redact">name</span> stays off the list.</h1></section>
 <nav class="steps" aria-label="Donation navigation">
 <a href="#connection">01 Connect</a><a href="#recipient">02 Cause</a><a href="#method">03 Payment</a><a href="#card-options" id="cardOptionsStep" hidden>03a Card</a><a href="#payment" id="paymentStep" hidden>04 Donate</a>

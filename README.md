@@ -14,7 +14,7 @@ NutNOAL is built to keep that link weak. Fund with ecash, pay with a prepaid car
 
 It reduces exposure; it can't promise to remove it. The mint, card provider, card network and recipient can each still keep records.
 
-> Prototype: use small amounts. Cashu mints are custodial; VPNs and prepaid cards do not guarantee anonymity. See [security and privacy](SECURITY.md).
+> **Work in progress:** NutNOAL is experimental and has not been independently security-audited. Use test funds or small amounts you can afford to lose, keep wallet backups, and review the [security and privacy notes](SECURITY.md).
 
 ## Run locally
 
